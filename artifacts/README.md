@@ -12,7 +12,7 @@ Pliki binarne i dane, które nie są kodem. Zawartość tego folderu **nie jest 
 
 Folder `models/` istnieje w repozytorium tylko jako pusty katalog (`.gitkeep`). Wklej do niego wagi, których używa konfiguracja:
 
-- `config.yaml` → `models.yolo.path` (domyślnie `artifacts/models/yolov8n.pt`)
+- `configs/default.yaml` → `models.yolo.path` (domyślnie `artifacts/models/yolov8n.pt`)
 - `benchmark/configs/benchmark.yaml` → pole `model` w każdym eksperymencie
 
 Pretrenowane wagi YOLO (np. `yolov8n.pt`, `yolo26n.pt`) można pobrać z [Ultralytics](https://docs.ultralytics.com/models/). Eksport TensorRT (`.engine`) trzeba wygenerować osobno na każdym Jetsonie.

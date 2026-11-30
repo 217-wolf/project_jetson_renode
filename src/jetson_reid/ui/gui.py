@@ -12,14 +12,14 @@ from datetime import datetime
 from collections import defaultdict
 
 # Importy modułów systemu
-from detector import ObjectDetector
-from extractor import FeatureExtractor
-from database import PatternsDatabase
-from matcher import ObjectMatcher
-from visualizer import Visualizer
-from camera import CameraManager
-from analyzer import ImageAnalyzer
-from reid_tracker import PersistentReIDTracker
+from jetson_reid.detection.detector import ObjectDetector
+from jetson_reid.reid.extractor import FeatureExtractor
+from jetson_reid.reid.database import PatternsDatabase
+from jetson_reid.reid.matcher import ObjectMatcher
+from jetson_reid.ui.visualizer import Visualizer
+from jetson_reid.capture.camera import CameraManager
+from jetson_reid.reid.analyzer import ImageAnalyzer
+from jetson_reid.reid.reid_tracker import PersistentReIDTracker
 
 #import zewnętrzny
 import cv2

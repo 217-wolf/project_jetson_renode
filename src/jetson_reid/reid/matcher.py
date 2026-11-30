@@ -4,7 +4,8 @@ import numpy as np
 from scipy.spatial.distance import cosine
 
 from typing import Optional, Tuple, Dict, List
-import logging, yaml
+import logging
+from jetson_reid.config import load_config
 
 logger = logging.getLogger(__name__) #informacja o module
 
@@ -12,10 +13,9 @@ logger = logging.getLogger(__name__) #informacja o module
 class ObjectMatcher:
     """Dopasowuje wykryte obiekty do bazy wzorców."""
 
-    def __init__(self, database, config_path: str = "config.yaml"):
+    def __init__(self, database, config_path=None):
         self.database = database
-        with open(config_path) as file:
-            config = yaml.safe_load(file)
+        config = load_config(config_path)
         self.thresholds = config['patterns']['matching_threshold']
         self._warned_patterns = set()
     

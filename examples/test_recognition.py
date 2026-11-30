@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """Przykład: Test rozpoznawania."""
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
-
-from sourcer.detector import ObjectDetector
-from sourcer.extractor import FeatureExtractor
-from sourcer.database import PatternsDatabase
-from sourcer.matcher import ObjectMatcher
-from sourcer.visualizer import Visualizer
+from jetson_reid.detection.detector import ObjectDetector
+from jetson_reid.reid.extractor import FeatureExtractor
+from jetson_reid.reid.database import PatternsDatabase
+from jetson_reid.reid.matcher import ObjectMatcher
+from jetson_reid.ui.visualizer import Visualizer
 import cv2
 
 def main():
@@ -21,7 +18,7 @@ def main():
     visualizer = Visualizer()
     
     # Wczytaj obraz testowy
-    image = cv2.imread("examples/test_image.jpg")
+    image = cv2.imread(sys.argv[1] if len(sys.argv) > 1 else "examples/test_image.jpg")
     
     # Wykryj i rozpoznaj
     detections = detector.detect(image)

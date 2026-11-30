@@ -4,20 +4,20 @@ import numpy as np
 from sklearn.cluster import AgglomerativeClustering
 import cv2
 #Biblioteki wewnetrzne pythona
-import logging, yaml
+import logging
 from collections import defaultdict
 from typing import List, Dict
+from jetson_reid.config import load_config
 
 logger = logging.getLogger(__name__) #do debugu
 
 class ImageAnalyzer:
     """Analizuje pojedynczy obraz - wykrywa i identyfikuje instancje."""
     
-    def __init__(self, detector, extractor, config_path: str = "config.yaml"):
+    def __init__(self, detector, extractor, config_path=None):
         self.detector = detector
         self.extractor = extractor
-        with open(config_path) as file:
-            config = yaml.safe_load(file)
+        config = load_config(config_path)
         self.cluster_config = config['clustering']
     
     def analyze(self, image_path: str) -> tuple:

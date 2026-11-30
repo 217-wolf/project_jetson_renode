@@ -2,35 +2,31 @@
 """
 Główny punkt wejścia systemu.
 Użycie:
-    python main.py [--mode MODE] [--image PATH] [--video PATH]
+    python -m jetson_reid [--mode MODE] [--image PATH] [--video PATH] [--reset]
 Tryby:
     gui        - uruchom interfejs graficzny (domyślnie)
     analyze    - analiza pojedynczego obrazu z ID instancji
     camera     - test na żywo z kamery lub z pliku wideo (jeśli podano --video)
     add-all    - dodaje wszystkie obiekty z obrazu jako wzorce
+    collect    - GUI do automatycznego zbierania embeddingów z kamery
 """
 
 import argparse
 import logging
 from pathlib import Path
-import sys
 from typing import Optional, Union
 from datetime import datetime
 
 import cv2
 
-# Dodaj katalog sourcer do ścieżki (umożliwia import modułów)
-sys.path.insert(0, str(Path(__file__).parent))
-
-# Import modułów
-from analyzer import ImageAnalyzer
-from camera import CameraManager
-from database import PatternsDatabase
-from detector import ObjectDetector
-from extractor import FeatureExtractor
-from matcher import ObjectMatcher
-from reid_tracker import EmbeddingStore,PersistentReIDTracker
-from visualizer import Visualizer
+from jetson_reid.reid.analyzer import ImageAnalyzer
+from jetson_reid.capture.camera import CameraManager
+from jetson_reid.reid.database import PatternsDatabase
+from jetson_reid.detection.detector import ObjectDetector
+from jetson_reid.reid.extractor import FeatureExtractor
+from jetson_reid.reid.matcher import ObjectMatcher
+from jetson_reid.reid.reid_tracker import EmbeddingStore,PersistentReIDTracker
+from jetson_reid.ui.visualizer import Visualizer
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
@@ -207,7 +203,7 @@ def main():
     parser = argparse.ArgumentParser(description="System rozpoznawania obiektów")
     parser.add_argument(
         '--mode',
-        choices=['gui', 'analyze', 'camera', 'add-all'],
+        choices=['gui', 'analyze', 'camera', 'add-all', 'collect'],
         default='gui',
         help='Tryb działania'
     )
@@ -234,7 +230,7 @@ def main():
 
     if args.mode == 'gui':
 
-        from gui import MainApplication
+        from jetson_reid.ui.gui import MainApplication
         
         app = MainApplication()
         app.run()
@@ -256,6 +252,10 @@ def main():
             logger.error("Podaj --image dla trybu add-all")
             return
         add_all_patterns_mode(args.image)
+
+    elif args.mode == 'collect':
+        from jetson_reid.ui.camera_gui import run as run_camera_gui
+        run_camera_gui()
 
 
 if __name__ == "__main__":

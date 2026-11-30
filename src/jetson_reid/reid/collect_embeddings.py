@@ -7,13 +7,13 @@ import time
 from pathlib import Path
 
 import cv2
-import yaml
 
-from camera import CameraManager
-from detector import ObjectDetector
-from extractor import FeatureExtractor
-from reid_tracker import EmbeddingStore, PersistentReIDTracker
-from visualizer import Visualizer
+from jetson_reid.capture.camera import CameraManager
+from jetson_reid.detection.detector import ObjectDetector
+from jetson_reid.reid.extractor import FeatureExtractor
+from jetson_reid.reid.reid_tracker import EmbeddingStore, PersistentReIDTracker
+from jetson_reid.ui.visualizer import Visualizer
+from jetson_reid.config import load_config, resolve_path
 
 logger = logging.getLogger("collect_embeddings")
 
@@ -21,15 +21,14 @@ logger = logging.getLogger("collect_embeddings")
 class EmbeddingCollector:
     """Cykl kamery z ReID i kontrolowanym zapisem do ``patterns_database``."""
 
-    def __init__(self, config_path: str = "config.yaml"):
-        with open(config_path, encoding="utf-8") as file:
-            config = yaml.safe_load(file)
+    def __init__(self, config_path=None):
+        config = load_config(config_path)
 
         self.cam = CameraManager(config_path)
         self.detector = ObjectDetector(config_path)
         self.extractor = FeatureExtractor(config_path)
         self.visualizer = Visualizer()
-        self.embedding_store = EmbeddingStore(Path(config["patterns"]["database_path"]))
+        self.embedding_store = EmbeddingStore(resolve_path(config["patterns"]["database_path"]))
         self.tracker = PersistentReIDTracker(store=self.embedding_store)
         self._stop_event = threading.Event()
         self._thread = None

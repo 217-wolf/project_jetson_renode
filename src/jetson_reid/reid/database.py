@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 import numpy as np
-import yaml
+from jetson_reid.config import load_config, resolve_path
 
 logger = logging.getLogger(__name__)
 
@@ -28,11 +28,10 @@ class PatternsDatabase:
     jest przez tę klasę kasowany ani nadpisywany.
     """
 
-    def __init__(self, config_path: str = "config.yaml"):
-        with open(config_path, encoding="utf-8") as file:
-            config = yaml.safe_load(file)
+    def __init__(self, config_path=None):
+        config = load_config(config_path)
 
-        self.db_path = Path(config["patterns"]["database_path"])
+        self.db_path = resolve_path(config["patterns"]["database_path"])
         self.known_root = self.db_path / "known"
         self.known_root.mkdir(parents=True, exist_ok=True)
         self.patterns: Dict[str, List[Dict]] = {}

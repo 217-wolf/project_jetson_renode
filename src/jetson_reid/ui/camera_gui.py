@@ -10,16 +10,17 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 import sys, os
 import threading
-from collect_embeddings import EmbeddingCollector
+from jetson_reid.reid.collect_embeddings import EmbeddingCollector
 from pathlib import Path
-from reid_tracker import EmbeddingStore
+from jetson_reid.reid.reid_tracker import EmbeddingStore
+from jetson_reid.config import load_config, resolve_path
 
 
 class CameraGUI:
     def __init__(self, master):
         self.master = master
         master.title('Camera Embedding Collector')
-        self.store = EmbeddingStore(Path('artifacts/patterns_database'))
+        self.store = EmbeddingStore(resolve_path(load_config()['patterns']['database_path']))
 
         self.collector = None
         self._collector_thread = None

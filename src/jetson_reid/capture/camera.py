@@ -2,17 +2,17 @@
 import cv2
 import numpy as np
 
-import logging, yaml
+import logging
 from typing import Optional, Tuple
+from jetson_reid.config import load_config
 
 logger = logging.getLogger(__name__) #do debugu
 
 class CameraManager:
     """Zarządza połączeniem z kamerą."""
     
-    def __init__(self, config_path: str = "config.yaml"):
-        with open(config_path) as file:
-            config = yaml.safe_load(file)
+    def __init__(self, config_path=None):
+        config = load_config(config_path)
         
         self.config = config['camera']
         self.cap = None

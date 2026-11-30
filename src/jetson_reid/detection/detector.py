@@ -3,26 +3,26 @@ import cv2, torch
 from ultralytics import YOLO
 import numpy as np
 
-import logging, yaml
+import logging
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
+from jetson_reid.config import load_config, resolve_path
 
 logger = logging.getLogger(__name__) #informacja o module - do debugu
 
 class ObjectDetector:
     """Detektor obiektów wykorzystujący model YOLOv8."""
     
-    def __init__(self, config_path: str = "config.yaml"):
-        with open(config_path) as file:
-            self.config = yaml.safe_load(file)
+    def __init__(self, config_path=None):
+        self.config = load_config(config_path)
         
         self.conf_threshold = self.config['models']['yolo']['confidence_threshold'] #próg przyjęcia obiektu jako rozpoznanego
         self.img_size = self.config['models']['yolo']['image_size']
         self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         
         # Wybierz model (TensorRT jeśli dostępny)
-        engine_path = Path(self.config['models']['yolo']['engine_path'])
-        model_path = self.config['models']['yolo']['path']
+        engine_path = resolve_path(self.config['models']['yolo']['engine_path'])
+        model_path = str(resolve_path(self.config['models']['yolo']['path']))
         
         if engine_path.exists() and self.device == 'cuda':
             self.model = YOLO(str(engine_path))

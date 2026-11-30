@@ -1,6 +1,6 @@
-# Sourcer
+# Pakiet jetson_reid
 
-Folder `sourcer` zawiera główne moduły systemu detekcji, ekstrakcji cech, rozpoznawania i obsługi kamery.
+Pakiet `src/jetson_reid` (dawniej `sourcer`) zawiera główne moduły systemu detekcji, ekstrakcji cech, rozpoznawania i obsługi kamery.
 
 ## Ogólne zadanie
 
@@ -8,19 +8,21 @@ System pobiera obraz z kamery lub pliku, wykrywa obiekty za pomocą YOLO, wycina
 
 ## Moduły
 
-- `__init__.py` - oznacza folder jako pakiet Pythona.
-- `analyzer.py` - analizuje obraz, tworzy embeddingi i nadaje ID obiektom znajdującym się na jednym obrazie.
-- `camera.py` - otwiera kamerę, odczytuje klatki i zarządza jej zamykaniem.
-- `camera_gui.py` - udostępnia prosty interfejs do uruchamiania i zatrzymywania automatycznego zbierania embeddingów oraz podglądu logu i podsumowania.
-- `collect_embeddings.py` - uruchamia ciągłą detekcję z kamery, śledzi obiekty, nadaje ID i zapisuje embeddingi.
-- `database.py` - ładuje, zapisuje, dodaje i usuwa wzorce embeddingów.
-- `detector.py` - wykonuje detekcję obiektów modelem YOLO.
-- `embedding_logger.py` - zapisuje informacje o zapisanych embeddingach do pliku CSV i odczytuje podsumowania.
-- `extractor.py` - tworzy embeddingi z wyciętych fragmentów obrazu; dla osób może używać OSNet.
-- `gui.py` - główny interfejs aplikacji do dodawania wzorców, testów, listy wzorców i szybkiej analizy.
-- `main.py` - główny punkt wejścia i wybór trybu pracy programu.
-- `matcher.py` - porównuje embedding obiektu z embeddingami wzorców i wybiera najlepsze dopasowanie.
-- `visualizer.py` - rysuje ramki, klasy, ID, pewność detekcji i wynik rozpoznania na obrazie.
+- `__main__.py` - uruchomienie pakietu przez `python -m jetson_reid`.
+- `cli.py` (dawniej `main.py`) - wybór trybu pracy programu (`--mode`).
+- `config.py` - wczytywanie `configs/default.yaml`; ścieżki względne liczone od katalogu głównego repozytorium.
+- `capture/camera.py` - otwiera kamerę, odczytuje klatki i zarządza jej zamykaniem.
+- `detection/detector.py` - wykonuje detekcję obiektów modelem YOLO.
+- `reid/analyzer.py` - analizuje obraz, tworzy embeddingi i nadaje ID obiektom znajdującym się na jednym obrazie.
+- `reid/collect_embeddings.py` - uruchamia ciągłą detekcję z kamery, śledzi obiekty, nadaje ID i zapisuje embeddingi.
+- `reid/database.py` - ładuje, zapisuje, dodaje i usuwa wzorce embeddingów.
+- `reid/embedding_logger.py` - zapisuje informacje o zapisanych embeddingach do pliku CSV i odczytuje podsumowania.
+- `reid/extractor.py` - tworzy embeddingi z wyciętych fragmentów obrazu; dla osób może używać OSNet.
+- `reid/matcher.py` - porównuje embedding obiektu z embeddingami wzorców i wybiera najlepsze dopasowanie.
+- `reid/reid_tracker.py` - śledzi tożsamości między klatkami i zapisuje ich stan.
+- `ui/gui.py` - główny interfejs aplikacji do dodawania wzorców, testów, listy wzorców i szybkiej analizy.
+- `ui/camera_gui.py` - prosty interfejs do automatycznego zbierania embeddingów, podglądu logu i podsumowania.
+- `ui/visualizer.py` - rysuje ramki, klasy, ID, pewność detekcji i wynik rozpoznania na obrazie.
 
 ## Główny przepływ rozpoznawania
 

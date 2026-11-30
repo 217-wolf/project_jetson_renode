@@ -11,6 +11,7 @@ from typing import Dict, List, Optional, Tuple
 import shutil
 
 import numpy as np
+from jetson_reid.config import resolve_path
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ class EmbeddingStore:
     """
 
     def __init__(self, database_path: Path | str = "artifacts/patterns_database"):
-        self.database_path = Path(database_path)
+        self.database_path = resolve_path(database_path)
         self.reid_root = self.database_path
         self.reid_root.mkdir(parents=True, exist_ok=True)
 

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Przykład: Dodawanie wzorców do bazy."""
 import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
-from sourcer.detector import ObjectDetector
-from sourcer.extractor import FeatureExtractor
-from sourcer.database import PatternsDatabase
+from jetson_reid.detection.detector import ObjectDetector
+from jetson_reid.reid.extractor import FeatureExtractor
+from jetson_reid.reid.database import PatternsDatabase
 import cv2
 
 def main():
@@ -16,7 +14,7 @@ def main():
     database = PatternsDatabase()
     
     # Wczytaj obraz
-    image_path = "examples/test_image.jpg"
+    image_path = sys.argv[1] if len(sys.argv) > 1 else "examples/test_image.jpg"
     image = cv2.imread(image_path)
     
     # Wykryj obiekty

@@ -5,16 +5,16 @@ from torchvision import transforms
 import torchvision.models as tvmodels
 
 from typing import Optional
-import logging, yaml
+import logging
+from jetson_reid.config import load_config
 
 logger = logging.getLogger(__name__) #nazwa modułu - do debugu
 
 class FeatureExtractor:
     """Ekstraktor cech wizualnych (EfficientNet + opcjonalnie OSNet)."""
     
-    def __init__(self, config_path: str = "config.yaml"):
-        with open(config_path) as file:
-            self.config = yaml.safe_load(file)
+    def __init__(self, config_path=None):
+        self.config = load_config(config_path)
         
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.use_half = self.config['system']['use_half_precision'] and self.device.type == 'cuda'
