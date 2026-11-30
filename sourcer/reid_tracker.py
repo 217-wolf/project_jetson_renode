@@ -29,7 +29,7 @@ class EmbeddingStore:
     ``known`` obsługiwanego przez :class:`PatternsDatabase`.
     """
 
-    def __init__(self, database_path: Path | str = "patterns_database"):
+    def __init__(self, database_path: Path | str = "artifacts/patterns_database"):
         self.database_path = Path(database_path)
         self.reid_root = self.database_path
         self.reid_root.mkdir(parents=True, exist_ok=True)
