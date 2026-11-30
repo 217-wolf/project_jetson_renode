@@ -26,8 +26,8 @@ python -m benchmark.plot_results
 Outputs to `benchmark/reports/plots/`
 
 ## to run manual VisDrone dataset analysis:
-yolo detect val model=modele/yolo26n.pt data=VisDrone.yaml
-yolo detect val model=modele/yolo8n.pt data=VisDrone.yaml
+yolo detect val model=artifacts/models/yolo26n.pt data=VisDrone.yaml
+yolo detect val model=artifacts/models/yolov8n.pt data=VisDrone.yaml
 
 
 ## dataset config /benchmark/configs/benchmark.yaml

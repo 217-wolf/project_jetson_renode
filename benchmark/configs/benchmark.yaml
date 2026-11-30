@@ -1,19 +1,19 @@
 experiments:
 
   - name: yolov8n_640
-    model: models/yolov8n.pt
+    model: artifacts/models/yolov8n.pt
     imgsz: 640
 
   - name: yolov8n_1280
-    model: models/yolov8n.pt
+    model: artifacts/models/yolov8n.pt
     imgsz: 1280
 
   - name: yolo26n_640
-    model: modele/yolo26n.pt
+    model: artifacts/models/yolo26n.pt
     imgsz: 640
 
   - name: yolo26n_1280
-    model: modele/yolo26n.pt
+    model: artifacts/models/yolo26n.pt
     imgsz: 1280
 
 

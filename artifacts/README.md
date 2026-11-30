@@ -1,0 +1,18 @@
+# Artefakty
+
+Pliki binarne i dane, które nie są kodem. Zawartość tego folderu **nie jest trzymana w repozytorium** — każdy ma ją tylko lokalnie.
+
+| Folder | Zawartość | Skąd się bierze |
+|---|---|---|
+| `models/` | wagi modeli (`*.pt`, `*.engine`, `*.onnx`) | wklejasz ręcznie, patrz niżej |
+| `patterns_database/` | zapisane embeddingi i wzorce | tworzy program |
+| `recordings/` | nagrania z adnotacjami z trybu `camera` | tworzy program |
+
+## Modele
+
+Folder `models/` istnieje w repozytorium tylko jako pusty katalog (`.gitkeep`). Wklej do niego wagi, których używa konfiguracja:
+
+- `config.yaml` → `models.yolo.path` (domyślnie `artifacts/models/yolov8n.pt`)
+- `benchmark/configs/benchmark.yaml` → pole `model` w każdym eksperymencie
+
+Pretrenowane wagi YOLO (np. `yolov8n.pt`, `yolo26n.pt`) można pobrać z [Ultralytics](https://docs.ultralytics.com/models/). Eksport TensorRT (`.engine`) trzeba wygenerować osobno na każdym Jetsonie.

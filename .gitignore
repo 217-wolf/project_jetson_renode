@@ -1,45 +1,46 @@
-Obsidian\ Vault/.obsidian/
-Model_Projektu
-
-.idea
-.vscode
+# IDE
+.idea/
+.vscode/
 
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
 
-test_wideo_reid.mp4
-patterns_database/
-recordings/
-
-
-# Virtual environments
-.jetson
+# Środowiska wirtualne
+.jetson/
 .venv/
 venv/
 .env
 .env.*
 
-
 # Jupyter
 .ipynb_checkpoints/
 
-# OS files
+# Pliki systemowe
 .DS_Store
+Thumbs.db
+
+# Dokumentacja (Obsidian Vault = docs/)
+docs/.obsidian/
+docs/.trash/
+
+# Visual Paradigm - kopie zapasowe i blokady
+*.vpp.bak_*
+*.vpp.lck
+
+# Artefakty generowane w trakcie działania
+artifacts/patterns_database/
+artifacts/recordings/
+artifacts/models/*
+!artifacts/models/.gitkeep
+
+# Dane testowe
+test_wideo_reid.mp4
 
 # Benchmark
 benchmark/dataset/images/
 benchmark/reports/*.csv
 
-# Python cache
-__pycache__/
-*.pyc
-sourcer/__pycache__
-__pycache__
-
-# Mac
-.DS_Store
-
-# Ultralytics artifacts
+# Ultralytics
 runs/

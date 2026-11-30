@@ -7,8 +7,8 @@ system:
 
 models:
   yolo:
-    path: "models/yolov8n.pt"
-    engine_path: "models/yolov8n.engine"  # TensorRT
+    path: "artifacts/models/yolov8n.pt"
+    engine_path: "artifacts/models/yolov8n.engine"  # TensorRT
     confidence_threshold: 0.5
     image_size: 640
 
@@ -25,7 +25,7 @@ camera:
   backend: "V4L2"  # V4L2, GSTREAMER
 
 patterns:
-  database_path: "patterns_database"
+  database_path: "artifacts/patterns_database"
   matching_threshold:
     person: 0.90
     default: 0.85
