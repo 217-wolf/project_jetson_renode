@@ -36,7 +36,8 @@ Komenda działa tak samo na Linuksie (Jetson) i Windowsie. Zamiast `python -m je
 |---|---|
 | `src/jetson_reid/` | kod systemu (detekcja, ReID, GUI) |
 | `configs/` | pliki konfiguracyjne |
-| `benchmark/` | porównanie modeli detekcji (jakość i szybkość) |
+| `research/` | badania i eksperymenty, m.in. `detection_benchmark/` – porównanie modeli detekcji |
+| `tests/` | testy automatyczne (`pytest`) |
 | `examples/` | przykłady użycia pakietu |
 | `artifacts/` | modele, baza embeddingów, nagrania (lokalnie, poza gitem) |
 | `docs/` | dokumentacja i notatki (Obsidian Vault) |

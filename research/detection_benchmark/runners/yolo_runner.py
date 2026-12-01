@@ -1,9 +1,9 @@
 import time
 from pathlib import Path
-from benchmark.metrics.detection_metrics import (
+from research.detection_benchmark.metrics.detection_metrics import (
     DetectionMetricsCalculator, load_yolo_labels, yolo_to_xyxy
 )
-from benchmark.metrics.class_mapping import is_person_gt, is_person_pred
+from research.detection_benchmark.metrics.class_mapping import is_person_gt, is_person_pred
 
 
 from ultralytics import YOLO

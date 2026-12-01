@@ -1,4 +1,6 @@
-# Benchmark
+# Detection benchmark
+
+Porównanie modeli detekcji (YOLO) pod kątem wykrywania osób: jakość (precision, recall, F1, mAP50) i szybkość (FPS, latencja). Nie ocenia ReID – tylko samą detekcję.
 
 ## Setup (first time)
 
@@ -14,32 +16,32 @@ dependencies included in the project's root `requirements.txt`
 
 
 ### Model weights (not included in repo)
-Place `.pt` files as referenced in `benchmark/configs/benchmark.yaml`:
+Place `.pt` files as referenced in `research/detection_benchmark/configs/benchmark.yaml`:
 
 
 ## to run benchmark:
 ### if precision, recall, f1, mAP50 = 0 -> probable unavailability of labels (Ground Truth)
-python -m benchmark.run_benchmark
+python -m research.detection_benchmark.run_benchmark
 
 ## to generate plots and summary dashboard:
-python -m benchmark.plot_results
-Outputs to `benchmark/reports/plots/`
+python -m research.detection_benchmark.plot_results
+Outputs to `artifacts/benchmark_reports/` (results.csv, plots/). Commands are run from the repository root.
 
 ## to run manual VisDrone dataset analysis:
 yolo detect val model=artifacts/models/yolo26n.pt data=VisDrone.yaml
 yolo detect val model=artifacts/models/yolov8n.pt data=VisDrone.yaml
 
 
-## dataset config /benchmark/configs/benchmark.yaml
+## dataset config research/detection_benchmark/configs/benchmark.yaml
 ### for smoke test
 Without external dataset, only the `smoke` test config (4 sample images in
-`benchmark/dataset/smoke/`) works — enough to verify the pipeline runs,
+`research/detection_benchmark/dataset/smoke/`) works — enough to verify the pipeline runs,
 but won't produce meaningful precision/recall/mAP numbers.
 
 dataset:
   name: smoke
-  path: benchmark/dataset/smoke/images
-  labels: benchmark/dataset/smoke/labels
+  path: research/detection_benchmark/dataset/smoke/images
+  labels: research/detection_benchmark/dataset/smoke/labels
   
 ### for VisDrone
 The benchmark expects VisDrone dataset **outside** the repo folder:
@@ -57,7 +59,7 @@ dataset:
 ## adding a new model to the benchmark
 
 ### if it's a YOLO model (Ultralytics-compatible .pt)
-No code changes needed. Just add an entry to `benchmark/configs/benchmark.yaml`:
+No code changes needed. Just add an entry to `research/detection_benchmark/configs/benchmark.yaml`:
 
 ```yaml
 experiments:
@@ -69,7 +71,7 @@ experiments:
 Requirements for the model file:
 - Must be loadable via `ultralytics.YOLO(path)`
 - Must output `person`/`pedestrian`-equivalent class detections (check `model.names`)
-- If class names differ from COCO, update `benchmark/metrics/class_mapping.py`
+- If class names differ from COCO, update `research/detection_benchmark/metrics/class_mapping.py`
 
 ### if it's NOT a YOLO model (e.g. EfficientNet, OSNet, custom architecture)
 Not supported yet. The current `YOLOBenchmarkRunner` is hardcoded to the

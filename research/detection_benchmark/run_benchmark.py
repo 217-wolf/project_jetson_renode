@@ -1,14 +1,12 @@
-from pathlib import Path
 import csv
 import yaml
 
-from benchmark.runners.yolo_runner import YOLOBenchmarkRunner
-
-REPORT = "benchmark/reports/results.csv"
+from research.detection_benchmark.paths import CONFIG_PATH, REPORTS_DIR, RESULTS_CSV, resolve
+from research.detection_benchmark.runners.yolo_runner import YOLOBenchmarkRunner
 
 def load_config():
 
-    with open("benchmark/configs/benchmark.yaml") as file:
+    with open(CONFIG_PATH, encoding="utf-8") as file:
         return yaml.safe_load(file)
 
 
@@ -16,10 +14,11 @@ def main():
 
     config = load_config()
     experiments = config["experiments"]
-    dataset = config["dataset"]["path"]
+    dataset = resolve(config["dataset"]["path"])
     results = []
     settings = config["settings"]
     labels_dir = config["dataset"].get("labels")
+    labels_dir = resolve(labels_dir) if labels_dir else None
 
     for experiment in experiments:
 
@@ -29,7 +28,7 @@ def main():
         print(f"\nTesting {experiment_name}")
 
         runner = YOLOBenchmarkRunner(
-            model_path,
+            str(resolve(model_path)),
             confidence=settings["confidence"],
             image_size=image_size,
             labels_dir=labels_dir,
@@ -45,11 +44,9 @@ def main():
         result["iou_threshold"] = settings["iou_threshold"]
         results.append(result)
 
-    Path("benchmark/reports").mkdir(
-        exist_ok=True
-    )
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    with open(REPORT, "w", newline="") as file:
+    with open(RESULTS_CSV, "w", newline="") as file:
 
         writer = csv.DictWriter(
             file,
@@ -59,7 +56,7 @@ def main():
         writer.writeheader()
         writer.writerows(results)
 
-    print("\nSaved:", REPORT)
+    print("\nSaved:", RESULTS_CSV)
 
 if __name__ == "__main__":
     main()

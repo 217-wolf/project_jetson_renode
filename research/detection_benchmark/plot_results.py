@@ -1,10 +1,8 @@
 import csv
-from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-RESULTS = "benchmark/reports/results.csv"
-PLOTS_DIR = Path("benchmark/reports/plots")
+from research.detection_benchmark.paths import PLOTS_DIR, RESULTS_CSV
 
 METRICS_FOR_HEATMAP = [
     "precision", "recall", "f1_score", "mAP50", "fps", "avg_confidence"
@@ -12,7 +10,7 @@ METRICS_FOR_HEATMAP = [
 
 
 def load_results():
-    with open(RESULTS) as f:
+    with open(RESULTS_CSV) as f:
         return list(csv.DictReader(f))
 
 

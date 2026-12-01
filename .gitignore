@@ -32,15 +32,15 @@ docs/.trash/
 # Artefakty generowane w trakcie działania
 artifacts/patterns_database/
 artifacts/recordings/
+artifacts/benchmark_reports/
 artifacts/models/*
 !artifacts/models/.gitkeep
 
 # Dane testowe
 test_wideo_reid.mp4
 
-# Benchmark
-benchmark/dataset/images/
-benchmark/reports/*.csv
+# Benchmark (zbiory danych pobierane lokalnie)
+research/detection_benchmark/dataset/images/
 
 # Ultralytics
 runs/
