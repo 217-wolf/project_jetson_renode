@@ -17,7 +17,7 @@ from jetson_reid.reid.extractor import FeatureExtractor
 from jetson_reid.reid.database import PatternsDatabase
 from jetson_reid.reid.matcher import ObjectMatcher
 from jetson_reid.ui.visualizer import Visualizer
-from jetson_reid.capture.camera import CameraManager
+from jetson_reid.capture.camera import CameraManager, close_window
 from jetson_reid.reid.analyzer import ImageAnalyzer
 from jetson_reid.reid.reid_tracker import PersistentReIDTracker
 
@@ -122,9 +122,7 @@ class MainApplication:
             if not path: return
             img = cv2.imread(path)
         else:
-            self.root.withdraw()
-            img = self.camera.capture_photo("Dodaj wzorzec")
-            self.root.deiconify()
+            img = self._with_hidden_window(self.camera.capture_photo, "Dodaj wzorzec")
 
         if img is None:
             return
@@ -159,9 +157,7 @@ class MainApplication:
         self._add_all_from_image(img)
 
     def _add_all_camera(self):
-        self.root.withdraw()
-        img = self.camera.capture_photo("Dodaj wszystkie obiekty")
-        self.root.deiconify()
+        img = self._with_hidden_window(self.camera.capture_photo, "Dodaj wszystkie obiekty")
         if img is not None:
             self._add_all_from_image(img)
 
@@ -219,12 +215,20 @@ class MainApplication:
             )
             if not path:
                 return
-            self.root.withdraw()
-            self._run_live_test(source=path)
-            self.root.deiconify()
+            self._with_hidden_window(self._run_live_test, source=path)
         else:  # camera
-            self.root.withdraw()
-            self._run_live_test(source=None)
+            self._with_hidden_window(self._run_live_test, source=None)
+
+    def _with_hidden_window(self, func, *args, **kwargs):
+        """Schowaj GUI na czas okna OpenCV i ZAWSZE je przywróć – także po błędzie."""
+        self.root.withdraw()
+        try:
+            return func(*args, **kwargs)
+        except Exception as error:
+            logger.exception("Błąd podczas pracy z kamerą/wideo")
+            messagebox.showerror("Błąd", f"{type(error).__name__}: {error}")
+            return None
+        finally:
             self.root.deiconify()
 
     def _process_test_image(self, img, path=None):
@@ -270,10 +274,12 @@ class MainApplication:
             logger.info("Kamera live - naciśnij 'Q' / 'Esc' aby zakończyć")
 
         reid_tracker = PersistentReIDTracker()
+        frames = 0
         while True:
             ret, frame = read_func()
             if not ret:
                 break
+            frames += 1
             detections = self.detector.detect(frame)
             trackable = []
             for det in detections:
@@ -299,7 +305,9 @@ class MainApplication:
                 break
 
         close_func()
-        cv2.destroyWindow(window_title)
+        close_window(window_title)
+        if frames == 0:
+            messagebox.showerror("Błąd", "Nie odczytano żadnej klatki – sprawdź kamerę/plik i log w terminalu")
 
     def _display_results(self, detections, out_path):
         self.results_text.insert(tk.END, f"Zapisano: {out_path}\n{'='*60}\n")

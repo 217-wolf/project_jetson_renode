@@ -3,10 +3,34 @@ import cv2
 import numpy as np
 
 import logging
+import sys
+import time
 from typing import Optional, Tuple
 from jetson_reid.config import load_config
 
 logger = logging.getLogger(__name__) #do debugu
+
+# Ile razy próbować odczytać pierwszą klatkę – kamery USB/laptopowe
+# często potrzebują chwili na "rozgrzanie" po otwarciu.
+WARMUP_ATTEMPTS = 20
+WARMUP_DELAY_S = 0.05
+
+
+def close_window(name: str) -> None:
+    """Zamknij okno OpenCV; brak okna (nigdy nie zostało pokazane) nie jest błędem."""
+    try:
+        cv2.destroyWindow(name)
+    except cv2.error:
+        pass
+
+
+def _auto_backend() -> int:
+    """Domyślny sterownik kamery dla bieżącego systemu."""
+    if sys.platform.startswith("linux"):
+        return cv2.CAP_V4L2
+    if sys.platform == "win32":
+        return cv2.CAP_DSHOW
+    return cv2.CAP_ANY
 
 class CameraManager:
     """Zarządza połączeniem z kamerą."""
@@ -19,9 +43,8 @@ class CameraManager:
     
     def open(self) -> bool:
         """Otwórz połączenie z kamerą."""
-        backend = self.config.get('backend', 'V4L2')
-        
-        
+        backend = str(self.config.get('backend', 'AUTO')).upper()
+
         if backend == 'GSTREAMER':
             # Dla Jetson - użyj GStreamer pipeline
             pipeline = (
@@ -32,18 +55,32 @@ class CameraManager:
             self.cap = cv2.VideoCapture(pipeline, cv2.CAP_GSTREAMER)
         elif backend == 'V4L2':
             self.cap = cv2.VideoCapture(self.config['device_id'], cv2.CAP_V4L2)
-        else:
+        elif backend == 'AUTO':
+            self.cap = cv2.VideoCapture(self.config['device_id'], _auto_backend())
+        else:  # ANY lub nieznana wartość – OpenCV wybiera sam
             self.cap = cv2.VideoCapture(self.config['device_id'])
-        
+
         if not self.cap.isOpened():
-            logger.error(f"Nie można otworzyć kamery {self.config['device_id']}")
+            logger.error(f"Nie można otworzyć kamery {self.config['device_id']} (backend: {backend})")
+            self.close()
             return False
-        
+
         # Ustaw rozdzielczość
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.config['width'])
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.config['height'])
-        
-        logger.info(f"Kamera otwarta: {self.config['width']}x{self.config['height']}")
+
+        # Kamera bywa "otwarta", ale nie oddaje jeszcze klatek – poczekaj chwilę
+        for _ in range(WARMUP_ATTEMPTS):
+            returned_, _frame = self.cap.read()
+            if returned_:
+                break
+            time.sleep(WARMUP_DELAY_S)
+        else:
+            logger.error(f"Kamera {self.config['device_id']} otwarta, ale nie zwraca klatek")
+            self.close()
+            return False
+
+        logger.info(f"Kamera otwarta: {self.config['width']}x{self.config['height']} (backend: {backend})")
         return True
     
     def read_frame(self) -> Tuple[bool, Optional[np.ndarray]]:
@@ -87,7 +124,7 @@ class CameraManager:
                 break
         
         self.close()
-        cv2.destroyWindow(window_name)
+        close_window(window_name)
         return captured
     
     def close(self):

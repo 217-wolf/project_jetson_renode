@@ -6,6 +6,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
 
 # Środowiska wirtualne
 .jetson/
@@ -36,8 +37,14 @@ artifacts/benchmark_reports/
 artifacts/models/*
 !artifacts/models/.gitkeep
 
-# Dane testowe
-test_wideo_reid.mp4
+# Lokalne ustawienia (np. numer kamery na własnym komputerze)
+configs/local.yaml
+
+# Nagrania wideo (duże pliki – trzymamy lokalnie, nie w repo)
+*.mp4
+*.avi
+*.mkv
+*.mov
 
 # Benchmark (zbiory danych pobierane lokalnie)
 research/detection_benchmark/dataset/images/

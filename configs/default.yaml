@@ -19,10 +19,10 @@ models:
     image_size: 224
 
 camera:
-  device_id: 2 #kamera podstawowa w laboratorium. (2)
+  device_id: 2 # kamera w laboratorium; na własnym komputerze nadpisz w configs/local.yaml
   width: 640
   height: 480
-  backend: "V4L2"  # V4L2, GSTREAMER
+  backend: "AUTO"  # AUTO (Linux: V4L2, Windows: DirectShow), V4L2, GSTREAMER, ANY
 
 patterns:
   database_path: "artifacts/patterns_database"
