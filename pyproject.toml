@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jetson_reid"
+version = "0.1.0"
+description = "Rozpoznawanie i ReID obiektów z kamer na NVIDIA Jetson"
+readme = "README.md"
+# Zależności są w requirements.txt: na Jetsonie torch/torchvision instaluje się
+# z kół NVIDII, więc pip nie powinien ich podmieniać przy `pip install -e .`
+dependencies = []
+
+[project.scripts]
+jetson-reid = "jetson_reid.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
