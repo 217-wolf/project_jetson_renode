@@ -11,13 +11,14 @@ System pobiera obraz z kamery lub pliku, wykrywa obiekty za pomocą YOLO, wycina
 - `__main__.py` - uruchomienie pakietu przez `python -m jetson_reid`.
 - `cli.py` (dawniej `main.py`) - wybór trybu pracy programu (`--mode`).
 - `config.py` - wczytywanie `configs/default.yaml`; ścieżki względne liczone od katalogu głównego repozytorium.
+- `pipeline.py` - wspólne przetwarzanie klatki (detekcja, przycięcie ramek, embeddingi, dopasowanie, tracker ReID) używane przez wszystkie tryby na żywo.
 - `capture/camera.py` - otwiera kamerę, odczytuje klatki i zarządza jej zamykaniem.
 - `detection/detector.py` - wykonuje detekcję obiektów modelem YOLO.
 - `reid/analyzer.py` - analizuje obraz, tworzy embeddingi i nadaje ID obiektom znajdującym się na jednym obrazie.
 - `reid/collect_embeddings.py` - uruchamia ciągłą detekcję z kamery, śledzi obiekty, nadaje ID i zapisuje embeddingi.
 - `reid/database.py` - ładuje, zapisuje, dodaje i usuwa wzorce embeddingów.
-- `reid/embedding_logger.py` - zapisuje informacje o zapisanych embeddingach do pliku CSV i odczytuje podsumowania.
-- `reid/extractor.py` - tworzy embeddingi z wyciętych fragmentów obrazu; dla osób może używać OSNet.
+- `reid/extractor.py` - tworzy embeddingi z wyciętych fragmentów obrazu; dla osób OSNet z wagami ReID, dla reszty EfficientNet.
+- `reid/osnet.py` - architektura OSNet (z Torchreid, licencja MIT) i bezpieczne ładowanie wag ReID.
 - `reid/matcher.py` - porównuje embedding obiektu z embeddingami wzorców i wybiera najlepsze dopasowanie.
 - `reid/reid_tracker.py` - śledzi tożsamości między klatkami i zapisuje ich stan.
 - `ui/gui.py` - główny interfejs aplikacji do dodawania wzorców, testów, listy wzorców i szybkiej analizy.

@@ -27,6 +27,8 @@ from jetson_reid.reid.extractor import FeatureExtractor
 from jetson_reid.reid.matcher import ObjectMatcher
 from jetson_reid.reid.reid_tracker import EmbeddingStore,PersistentReIDTracker
 from jetson_reid.ui.visualizer import Visualizer
+from jetson_reid.pipeline import FramePipeline, crop_bbox
+from jetson_reid.config import output_dir
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
@@ -44,7 +46,7 @@ def analyze_image_mode(image_path: str) -> None:
     img, detections = analyzer.analyze(image_path)
     annotated = visualizer.draw_instance_ids(img, detections)
 
-    out_path = f"analiza_{Path(image_path).stem}.jpg"
+    out_path = str(output_dir() / f"analiza_{Path(image_path).stem}.jpg")
     cv2.imwrite(out_path, annotated)
     logger.info(f"Zapisano wynik: {out_path}")
 
@@ -73,15 +75,16 @@ def camera_test_mode(source: Optional[Union[str, int]] = None, reset_tracker: bo
     database = PatternsDatabase()
     matcher = ObjectMatcher(database)
 
-    # EmbeddingStore współdzieli root z PatternsDatabase (patterns_database)
-    store = EmbeddingStore(database_path=database.db_path / "reid")
+    # Wspólny folder tożsamości ReID dla wszystkich trybów: <database_path>/reid
+    store = EmbeddingStore()
 
-    reid_tracker = PersistentReIDTracker(store=store)
+    reid_tracker = PersistentReIDTracker.from_config(store=store)
     if reset_tracker:
         reid_tracker.reset()
         store.clear()  # kasuje tylko identity_*, wzorce "known" zostają nietknięte
 
     visualizer = Visualizer()
+    pipeline = FramePipeline.from_config(detector, extractor, tracker=reid_tracker, matcher=matcher)
 
     # Wybór źródła (plik wideo lub kamera)
     if source is not None:
@@ -119,27 +122,9 @@ def camera_test_mode(source: Optional[Union[str, int]] = None, reset_tracker: bo
                 logger.info("Koniec strumienia wideo / brak klatki.")
                 break
 
-            # 1. Wykrywanie obiektów
-            detections = detector.detect(frame)
-
-            # 2. Ekstrakcja cech i dopasowanie do wzorców
-            trackable = []
-            for det in detections:
-                x1, y1, x2, y2 = det['bbox']
-                crop = frame[y1:y2, x1:x2]
-                emb = extractor.extract(crop, det['class'])
-                if emb is not None:
-                    det['embedding'] = emb
-                    trackable.append(det)
-                    match, sim = matcher.match(emb, det['class'])
-                    det['match'] = match or 'UNKNOWN'
-                    det['similarity'] = sim
-                else:
-                    det['match'] = 'UNKNOWN'
-                    det['similarity'] = 0.0
-
-            # 3. Aktualizacja trackera ReID — zapisuje osadzenia na dysk zgodnie z persist_every_frames
-            reid_tracker.update(trackable)
+            # 1–3. Detekcja, embeddingi, dopasowanie do wzorców i tracker ReID
+            #      (tracker zapisuje tożsamości na dysk co persist_every_frames)
+            detections = pipeline.process(frame)
 
             # 4. Wizualizacja wyników (obraz z boxami — to właśnie ten nagrywamy)
             annotated = visualizer.draw_detections(frame, detections)
@@ -187,9 +172,8 @@ def add_all_patterns_mode(image_path: str) -> None:
     detections = detector.detect(img)
     added = 0
     for i, det in enumerate(detections):
-        x1, y1, x2, y2 = det['bbox']
-        crop = img[y1:y2, x1:x2]
-        emb = extractor.extract(crop, det['class'])
+        crop = crop_bbox(img, det['bbox'])
+        emb = extractor.extract(crop, det['class']) if crop is not None else None
 
         if emb is not None:
             name = f"{det['class']}_{i+1:03d}"

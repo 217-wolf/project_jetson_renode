@@ -1,9 +1,8 @@
 #nie zweryfikowany kod w pełni
 # Konfiguracja systemu
 system:
-  device: "cuda"  # cuda, cpu
-  use_half_precision: true  # dla GPU
-  log_level: "INFO"
+  # Urządzenie wybierane automatycznie: GPU (CUDA), jeśli dostępne, inaczej CPU
+  use_half_precision: true  # tylko na GPU
 
 models:
   yolo:
@@ -11,12 +10,13 @@ models:
     engine_path: "artifacts/models/yolov8n.engine"  # TensorRT
     confidence_threshold: 0.5
     image_size: 640
+    classes: ["person"]  # wykrywane klasy (nazwy COCO); null = wszystkie
 
   feature_extractor:
-    type: "efficientnet"  # efficientnet, osnet
-    model_name: "efficientnet_b0"
+    # Osoby: OSNet z wagami ReID (jeśli plik wag istnieje), pozostałe klasy: EfficientNet-B0
     use_osnet_for_persons: true
-    image_size: 224
+    osnet_model: "osnet_x0_25"  # osnet_x0_25, osnet_x0_5, osnet_x0_75, osnet_x1_0, osnet_ibn_x1_0
+    osnet_weights: "artifacts/models/osnet_x0_25_msmt17.pth"  # skąd wziąć: artifacts/README.md
 
 camera:
   device_id: 2 # kamera w laboratorium; na własnym komputerze nadpisz w configs/local.yaml
@@ -30,11 +30,19 @@ patterns:
     person: 0.90
     default: 0.85
 
+# Tracker ReID – progi podobieństwa (cosinus, 1.0 = identyczne)
+reid:
+  similarity_threshold: 0.58    # min. podobieństwo, by uznać osobę za znaną po zniknięciu
+  bbox_overlap_threshold: 0.15  # min. pokrycie ramek dla ciągłości między klatkami
+  max_missing: 150              # po ilu klatkach bez obiektu wymagać wyższego progu
+  max_gallery_size: 5           # ile różnych ujęć zapamiętać na tożsamość
+  # Nakładające się ramki: wycinek zawiera fragment innej osoby i psuje embedding.
+  # Takie osoby nie dostają nowego ID ani nie zmieniają zapamiętanego wyglądu –
+  # mogą jedynie zachować dotychczasowe ID na podstawie położenia ramki.
+  skip_overlapping: true
+  max_overlap: 0.0              # dopuszczalna część ramki przykryta przez inną (0.0 = żadna, 0.2 = 20%)
+
 clustering:
   distance_threshold: 0.1
   metric: "cosine"
   linkage: "average"
-
-gui:
-  window_title: "System Rozpoznawania Obiektów"
-  window_size: [800, 600]

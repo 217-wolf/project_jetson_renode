@@ -6,6 +6,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+OVERLAP_COLOR = (128, 128, 128)  # szary: osoba nierozpoznawana, bo ramki się nakładają
+
 class Visualizer:
     """Wizualizacja wyników detekcji na obrazie."""
     
@@ -32,6 +34,9 @@ class Visualizer:
             elif instance_id is not None:
                 color = self._color_for_id(instance_id)
                 text = f"[new] ID #{instance_id} ({class_name}) | {confidence:.3f}"
+            elif det.get('overlapping'):
+                color = OVERLAP_COLOR
+                text = f"nakladanie ({class_name}) | {confidence:.3f}"
             else:
                 color = (0, 0, 255)  # Czerwony
                 text = f"NIEZNANY ({class_name}) | {confidence:.3f}"
@@ -62,11 +67,15 @@ class Visualizer:
         for detection in detections:
             x1, y1, x2, y2 = detection['bbox']
             class_name = detection['class']
-            instance_id = detection.get('instance_id', 0)
+            instance_id = detection.get('instance_id')
             confidence = detection.get('confidence', 0.0)
-            
-            color = self._color_for_id(instance_id)
-            label = f"{class_name}_{instance_id} | {confidence:.2f}"
+
+            if instance_id is None:  # np. osoba pominięta, bo nakłada się na inną
+                color = OVERLAP_COLOR
+                label = f"{class_name} (nakladanie) | {confidence:.2f}"
+            else:
+                color = self._color_for_id(instance_id)
+                label = f"{class_name}_{instance_id} | {confidence:.2f}"
             
             cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
             (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 2)

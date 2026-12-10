@@ -5,6 +5,7 @@ import sys
 from jetson_reid.detection.detector import ObjectDetector
 from jetson_reid.reid.extractor import FeatureExtractor
 from jetson_reid.reid.database import PatternsDatabase
+from jetson_reid.pipeline import crop_bbox
 import cv2
 
 def main():
@@ -22,8 +23,9 @@ def main():
     
     # Dodaj każdy obiekt jako wzorzec
     for i, det in enumerate(detections):
-        x1, y1, x2, y2 = det['bbox']
-        crop = image[y1:y2, x1:x2]
+        crop = crop_bbox(image, det['bbox'])
+        if crop is None:
+            continue
         
         # Ekstrahuj cechy
         embedding = extractor.extract(crop, det['class'])
@@ -37,7 +39,7 @@ def main():
     
     # Pokaż statystyki
     stats = database.get_statistics()
-    print(f"\nStatystyki bazy:")
+    print("\nStatystyki bazy:")
     print(f"Wzorców: {stats['total_patterns']}")
     print(f"Klas: {stats['total_classes']}")
 

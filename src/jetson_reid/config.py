@@ -41,6 +41,19 @@ def merge_config(base: dict, override: dict) -> dict:
     return merged
 
 
+def reid_store_path(config: Optional[dict] = None) -> Path:
+    """Jedyny folder z tożsamościami ReID: ``<database_path>/reid``."""
+    config = config or load_config()
+    return resolve_path(config["patterns"]["database_path"]) / "reid"
+
+
+def output_dir() -> Path:
+    """Folder na obrazy wynikowe (analizy, testy); tworzony w razie potrzeby."""
+    path = PROJECT_ROOT / "artifacts" / "outputs"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def load_config(config_path: Optional[Union[str, Path]] = None) -> dict:
     """Wczytaj konfigurację.
 

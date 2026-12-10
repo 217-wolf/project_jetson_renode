@@ -26,14 +26,11 @@ Thumbs.db
 docs/.obsidian/
 docs/.trash/
 
-# Visual Paradigm - kopie zapasowe i blokady
-*.vpp.bak_*
-*.vpp.lck
-
 # Artefakty generowane w trakcie działania
 artifacts/patterns_database/
 artifacts/recordings/
 artifacts/benchmark_reports/
+artifacts/outputs/
 artifacts/models/*
 !artifacts/models/.gitkeep
 

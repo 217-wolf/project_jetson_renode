@@ -1,11 +1,10 @@
 """Moduł detekcji obiektów YOLO."""
-import cv2, torch
+import torch
 from ultralytics import YOLO
 import numpy as np
 
 import logging
-from pathlib import Path
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional
 from jetson_reid.config import load_config, resolve_path
 
 logger = logging.getLogger(__name__) #informacja o module - do debugu
@@ -36,6 +35,13 @@ class ObjectDetector:
         
         self.class_names = self.model.names
         self.name_to_id = {v: k for k, v in self.class_names.items()}
+
+        # Domyślny filtr klas z configu (np. tylko "person"); null = wszystkie klasy
+        self.default_classes = self.config['models']['yolo'].get('classes')
+        unknown = [c for c in (self.default_classes or []) if c not in self.name_to_id]
+        if unknown:
+            logger.warning("Klasy z configu nieznane modelowi YOLO (pominięte): %s", unknown)
+        logger.info("Wykrywane klasy: %s", self.default_classes or "wszystkie")
     
     def detect(self, image: np.ndarray, classes: Optional[List[str]] = None) -> List[Dict]:
         """
@@ -43,14 +49,16 @@ class ObjectDetector:
         
         Args:
             image: Obraz w formacie BGR (numpy array)
-            classes: Lista nazw klas do detekcji (None = wszystkie)
+            classes: Lista nazw klas do detekcji (None = klasy z configu, models.yolo.classes)
             
         Returns:
             Lista słowników z detekcjami: {bbox, class, confidence}
         """
+        if classes is None:
+            classes = self.default_classes
         class_ids = None
         if classes:
-            class_ids = [self.name_to_id[klasa] for klasa in classes if klasa in self.name_to_id]
+            class_ids = [self.name_to_id[klasa] for klasa in classes if klasa in self.name_to_id] or None
         
         results = self.model(image, classes = class_ids, conf = self.conf_threshold, 
                            imgsz = self.img_size, verbose = False)
@@ -72,9 +80,3 @@ class ObjectDetector:
         
         logger.debug(f"Wykryto {len(detections)} obiektów") #informacja logu o liczbie wykrytych elementów
         return detections
-    
-    def get_class_id(self, class_name: str) -> Optional[int]:
-        return self.name_to_id.get(class_name)
-    
-    def get_class_name(self, class_id: int) -> str:
-        return self.class_names.get(class_id, "unknown")

@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple
 import shutil
 
 import numpy as np
-from jetson_reid.config import resolve_path
+from jetson_reid.config import load_config, reid_store_path, resolve_path
 
 logger = logging.getLogger(__name__)
 
@@ -30,8 +30,9 @@ class EmbeddingStore:
     ``known`` obsługiwanego przez :class:`PatternsDatabase`.
     """
 
-    def __init__(self, database_path: Path | str = "artifacts/patterns_database"):
-        self.database_path = resolve_path(database_path)
+    def __init__(self, database_path: Optional[Path | str] = None):
+        # Domyślnie <database_path z configu>/reid – wspólne dla wszystkich trybów
+        self.database_path = resolve_path(database_path) if database_path else reid_store_path()
         self.reid_root = self.database_path
         self.reid_root.mkdir(parents=True, exist_ok=True)
 
@@ -131,6 +132,13 @@ class PersistentReIDTracker:
         self.identities: Dict[int, Dict] = {}
         self.next_id = 1
 
+    @classmethod
+    def from_config(cls, store: Optional[EmbeddingStore] = None, config: Optional[dict] = None):
+        """Utwórz tracker z progami z sekcji ``reid`` configu."""
+        settings = (config or load_config()).get("reid", {})
+        keys = ("similarity_threshold", "bbox_overlap_threshold", "max_missing", "max_gallery_size")
+        return cls(store=store, **{key: settings[key] for key in keys if key in settings})
+
     def reset(self) -> None:
         """Wyczyść pamięć bieżącej sesji; zapisane dane ReID pozostają na dysku."""
         self.identities.clear()
@@ -192,6 +200,26 @@ class PersistentReIDTracker:
 
         return similarity if similarity >= self.similarity_threshold + 0.06 else -1.0
 
+    def _position_score(self, identity: Dict, detection: Dict) -> float:
+        """Dopasowanie wyłącznie po położeniu ramki (dla osób, które się nakładają)."""
+        if identity["class"] != detection["class"] or identity.get("missing", 0) > 30:
+            return -1.0
+        overlap = self._bbox_overlap(detection["bbox"], identity["bbox"])
+        return overlap if overlap >= self.bbox_overlap_threshold else -1.0
+
+    def _keep_by_position(self, detection: Dict, available_ids: set) -> Optional[int]:
+        """Podtrzymaj ID nakładającej się osoby, nie zmieniając jej embeddingów."""
+        scores = [(self._position_score(self.identities[i], detection), i) for i in available_ids]
+        best_score, best_id = max(scores, default=(-1.0, None))
+        if best_id is None or best_score < 0:
+            return None
+        identity = self.identities[best_id]
+        identity.update(bbox=detection["bbox"], active=True, missing=0,
+                        last_seen=datetime.now().isoformat())
+        detection["instance_id"] = best_id
+        detection["reid_similarity"] = best_score
+        return best_id
+
     def _persist_identity(self, identity_id: int, *, force: bool = False) -> Optional[str]:
         if self.store is None:
             return None
@@ -208,12 +236,33 @@ class PersistentReIDTracker:
         for identity_id in self.identities:
             self._persist_identity(identity_id, force=True)
 
+    def _log_new_identity(self, identity_id: int, detection: Dict) -> None:
+        """Zaloguj nową tożsamość i najbliższą znaną – pomaga dobrać progi."""
+        candidates = [
+            (self._similarity_to_identity(detection["embedding"], identity), other_id)
+            for other_id, identity in self.identities.items()
+            if other_id != identity_id and identity["class"] == detection["class"]
+        ]
+        if candidates:
+            similarity, closest_id = max(candidates)
+            logger.info(
+                "Nowa tożsamość ReID: #%s (%s); najbliższa znana #%s, podobieństwo %.3f (próg %.2f)",
+                identity_id, detection["class"], closest_id, similarity, self.similarity_threshold,
+            )
+        else:
+            logger.info("Nowa tożsamość ReID: #%s (%s)", identity_id, detection["class"])
+
     def update(self, detections: List[Dict]) -> List[Dict]:
         """Przypisz stabilne ID detekcjom i okresowo zapisz ich stan."""
         self.frame_counter += 1
         available_ids = set(self.identities)
         assigned_ids = set()
         assignments = []
+
+        # Osoby, których ramki się nakładają: bez nowych ID i bez aktualizacji
+        # embeddingów; najpierw przydzielamy ID osobom widocznym w całości
+        overlapping = [d for d in detections if d.get("overlapping")]
+        detections = [d for d in detections if not d.get("overlapping")]
 
         for detection in detections:
             best_id = None
@@ -241,7 +290,7 @@ class PersistentReIDTracker:
                     "last_seen": datetime.now().isoformat(),
                 }
                 gallery_changed = True
-                logger.info("Nowa tożsamość ReID: #%s (%s)", best_id, detection["class"])
+                self._log_new_identity(best_id, detection)
             else:
                 available_ids.remove(best_id)
                 identity = self.identities[best_id]
@@ -280,6 +329,13 @@ class PersistentReIDTracker:
             if embedding_path:
                 detection["embedding_path"] = embedding_path
             assignments.append(detection)
+
+        for detection in overlapping:
+            kept_id = self._keep_by_position(detection, available_ids)
+            if kept_id is not None:
+                available_ids.remove(kept_id)
+                assigned_ids.add(kept_id)
+                assignments.append(detection)
 
         for identity_id, identity in self.identities.items():
             if identity_id not in assigned_ids:

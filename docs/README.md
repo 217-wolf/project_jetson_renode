@@ -5,7 +5,7 @@ Ten folder jest jednocześnie Obsidian Vaultem — otwórz w Obsidianie folder `
 | Folder | Zawartość |
 |---|---|
 | `postepy/` | notatki z postępów prac (daty spotkań) |
-| `organizacja/` | podział na zespoły, pytania do etapów |
+| `organizacja/` | plan projektu (cel, etapy, uczenie modelu), podział na zespoły, pytania do etapów |
+| `sprzet/` | Jetsony: wersje, bootowanie, postępy konfiguracji |
 | `architektura/` | opis działania systemu (pipeline ReID) i zgłoszone problemy |
-| `model/` | model projektu w Visual Paradigm (`Projekt_Renode.vpp`) |
 | `assets/` | obrazy wykorzystywane w notatkach |

@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.spatial.distance import cosine
 
-from typing import Optional, Tuple, Dict, List
+from typing import Optional, Tuple
 import logging
 from jetson_reid.config import load_config
 
@@ -64,17 +64,3 @@ class ObjectMatcher:
             logger.debug(f"Nie dopasowano: {class_name}")
         
         return best_match, best_similarity
-    
-    def match_batch(self, embeddings: List[np.ndarray], 
-                   class_names: List[str]) -> List[Tuple[Optional[str], float]]:
-        """
-        Dopasuj wiele embeddingów.
-        
-        Args:
-            embeddings: Lista wektorów cech
-            class_names: Lista nazw klas
-            
-        Returns:
-            Lista krotek (nazwa_dopasowania, podobieństwo)
-        """
-        return [self.match(emb, cls) for emb, cls in zip(embeddings, class_names)]

@@ -1,108 +1,38 @@
 # Projekt Rozpoznawania obiektów - Nvidia Jetson i Renode
 
-## Cel projektu  
-
----
-
-Projekt ma za zadanie doprowadzenie do rozpoznawania unikalnych obiektów z obrazu kamer na różnych urządzeniach NVIDIA Jetson, wykorzystując ustalony model widzenia komputerowego oraz technologię Antmicro Renode do rozpoznawania jednego obiektu mimo różnych osadzeń obrazu obiektu.
-
-  
-
 ## Uruchomienie
-
-Jednorazowo, w aktywnym środowisku wirtualnym:
 
 ```bash
 pip install -r requirements.txt
 pip install -e .
+python -m jetson_reid
 ```
 
-Wagi modeli wklej do `artifacts/models/` (szczegóły w `artifacts/README.md`). Konfiguracja: `configs/default.yaml`.
-
-```bash
-python -m jetson_reid                                  # GUI (domyślnie)
-python -m jetson_reid --mode camera                    # podgląd z kamery z ReID
-python -m jetson_reid --mode camera --video plik.mp4   # ReID na pliku wideo
-python -m jetson_reid --mode camera --video plik.mp4 --reset   # j.w., od ID #1
-python -m jetson_reid --mode analyze --image obraz.jpg
-python -m jetson_reid --mode collect                   # GUI zbierania embeddingów
-```
-
-Komenda działa tak samo na Linuksie (Jetson) i Windowsie. Zamiast `python -m jetson_reid` można też pisać `jetson-reid`.
+- tryby i opcje: `python -m jetson_reid --help` ([src/jetson_reid/cli.py](src/jetson_reid/cli.py))
+- konfiguracja: [configs/default.yaml](configs/default.yaml)
+- wagi modeli: [artifacts/README.md](artifacts/README.md)
 
 ## Struktura repozytorium
 
 | Folder | Zawartość |
 |---|---|
-| `src/jetson_reid/` | kod systemu (detekcja, ReID, GUI) |
-| `configs/` | pliki konfiguracyjne |
-| `research/` | badania i eksperymenty, m.in. `detection_benchmark/` – porównanie modeli detekcji |
-| `tests/` | testy automatyczne (`pytest`) |
-| `examples/` | przykłady użycia pakietu |
-| `artifacts/` | modele, baza embeddingów, nagrania (lokalnie, poza gitem) |
-| `docs/` | dokumentacja i notatki (Obsidian Vault) |
+| [src/jetson_reid/](src/jetson_reid/) | kod systemu |
+| [configs/](configs/) | konfiguracja |
+| [research/](research/) | badania i eksperymenty |
+| [tests/](tests/) | testy (`pytest`) |
+| [examples/](examples/) | przykłady użycia |
+| [artifacts/](artifacts/) | modele i dane lokalne (poza gitem) |
+| [docs/](docs/) | dokumentacja |
 
-## Bootowanie trzech Jetson Orin Nano
----
+## Dokumentacja (`docs/`)
 
-Jetson1 wersja Jetson Orin Developer Kit 6.2.1
+| Gdzie | Co |
+|---|---|
+| [docs/organizacja/plan_projektu.md](docs/organizacja/plan_projektu.md) | cel projektu, etapy, uczenie modelu, elektronika |
+| [docs/organizacja/](docs/organizacja/) | podział na zespoły, pytania do etapów |
+| [docs/sprzet/jetsony.md](docs/sprzet/jetsony.md) | wersje Jetsonów, bootowanie |
+| [docs/architektura/](docs/architektura/) | opis modułów kodu, pipeline ReID, zgłoszone problemy |
+| [docs/postepy/](docs/postepy/) | notatki z postępów prac |
+| [docs/assets/](docs/assets/) | obrazy do notatek |
 
-Jetson2 - wersja Jetson Orin Nano Developer Kit 5.1.3
-
-Jetson3 - wersja Jetson Orin Developer Kit 5.1.3
-
-
-## Postępy po bootwaniu
-
-Jetson3 - instalacja VScode
-
-Jetson1 - instalacja VScode, przeglądarka
-
-  
-## Kwestie podziału etapu II - modele i ich walidacja
-
-Etap - Model rozpoznawania obiektu
-
-Etap - Operacje Elektroniką
-
-  
-## Uczenie modelu
-
-### Testowanie i porównanie
-
-Wykorzystanie modeli między innymi YOLO. Ustalenie typów obrazu do uczenia modeli - podział ludzie, pojazdy. Sprawdzenie różnych modeli oraz jak działają pod kątem jakości. Ewentualne douczanie
-
----
-
-### Kryteria klasyfikacji unikalnego obiektu:
-kształt (sylwetka), kolorystyka
-
-### Wybór modelu najlepszego (ewentualnie do 2 max. zadowalających)
-
-Wstawienie najlepiej rozpoznającego modelu (rozponanie osoby z różnych perspektyw)
-
----
-
-## Elektronika
-
-Proste podpięcia - np. kamery do jetson-ów
-
-"Złaczenie" modeli do jetsonów i ich konfiguracja.
-
-próbny film do rozpoznawania obrazów
-
-  
-
-wykorzystanie renode'a do synchronizacji przetworzeń kilku jetsonów
-
-  
-
-Rozwiązywanie potencjalnych problemów końcowych
-
-  
-
-## Walidacja działania systemu jetsonów względem założeń początkowych
-
-  
-
-# Przy pomyślnej walidacji zakończenie projektu
+Folder `docs/` można otworzyć w Obsidianie jako vault.
