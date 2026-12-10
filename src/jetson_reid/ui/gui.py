@@ -85,7 +85,7 @@ class MainApplication:
         ttk.Label(sf, text="Klasa:").grid(row=1, column=0, padx=5, pady=5, sticky=tk.W)
         self.class_var = tk.StringVar()
         self.class_combo = ttk.Combobox(sf, textvariable=self.class_var,
-                                        values=self.detector.class_names if self.detector else [],
+                                        values=(self.detector.default_classes or list(self.detector.name_to_id)) if self.detector else [],
                                         state="readonly", width=27)
         self.class_combo.grid(row=1, column=1, padx=5)
 
@@ -115,7 +115,7 @@ class MainApplication:
             messagebox.showerror("Błąd", "Podaj nazwę i klasę")
             return
 
-        if cls not in self.detector.class_names:
+        if cls not in self.detector.name_to_id:
             messagebox.showerror("Błąd", "Nieznana klasa")
             return
 

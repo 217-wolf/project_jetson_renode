@@ -10,6 +10,7 @@ models:
     engine_path: "artifacts/models/yolov8n.engine"  # TensorRT
     confidence_threshold: 0.5
     image_size: 640
+    classes: ["person"]  # wykrywane klasy (nazwy COCO); null = wszystkie
 
   feature_extractor:
     # Osoby: OSNet z wagami ReID (jeśli plik wag istnieje), pozostałe klasy: EfficientNet-B0
