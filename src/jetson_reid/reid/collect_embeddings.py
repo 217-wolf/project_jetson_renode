@@ -30,7 +30,7 @@ class EmbeddingCollector:
         self.visualizer = Visualizer()
         self.embedding_store = EmbeddingStore(reid_store_path(config))
         self.tracker = PersistentReIDTracker.from_config(store=self.embedding_store, config=config)
-        self.pipeline = FramePipeline(self.detector, self.extractor, tracker=self.tracker)
+        self.pipeline = FramePipeline.from_config(self.detector, self.extractor, tracker=self.tracker, config=config)
         self._stop_event = threading.Event()
         self._thread = None
 
@@ -48,8 +48,9 @@ class EmbeddingCollector:
                     continue
 
                 detections = self.pipeline.process(frame)
-                tracked = [d for d in detections if "instance_id" in d]
-                annotated = self.visualizer.draw_instance_ids(frame, tracked)
+                # bez ID zostają tylko osoby pominięte przez nakładanie – rysowane na szaro
+                shown = [d for d in detections if "instance_id" in d or d.get("overlapping")]
+                annotated = self.visualizer.draw_instance_ids(frame, shown)
                 cv2.imshow("Collect Embeddings", annotated)
 
                 key = cv2.waitKey(1) & 0xFF

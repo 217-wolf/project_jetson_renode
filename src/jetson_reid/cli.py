@@ -84,7 +84,7 @@ def camera_test_mode(source: Optional[Union[str, int]] = None, reset_tracker: bo
         store.clear()  # kasuje tylko identity_*, wzorce "known" zostają nietknięte
 
     visualizer = Visualizer()
-    pipeline = FramePipeline(detector, extractor, tracker=reid_tracker, matcher=matcher)
+    pipeline = FramePipeline.from_config(detector, extractor, tracker=reid_tracker, matcher=matcher)
 
     # Wybór źródła (plik wideo lub kamera)
     if source is not None:

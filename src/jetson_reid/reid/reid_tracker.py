@@ -200,6 +200,26 @@ class PersistentReIDTracker:
 
         return similarity if similarity >= self.similarity_threshold + 0.06 else -1.0
 
+    def _position_score(self, identity: Dict, detection: Dict) -> float:
+        """Dopasowanie wyłącznie po położeniu ramki (dla osób, które się nakładają)."""
+        if identity["class"] != detection["class"] or identity.get("missing", 0) > 30:
+            return -1.0
+        overlap = self._bbox_overlap(detection["bbox"], identity["bbox"])
+        return overlap if overlap >= self.bbox_overlap_threshold else -1.0
+
+    def _keep_by_position(self, detection: Dict, available_ids: set) -> Optional[int]:
+        """Podtrzymaj ID nakładającej się osoby, nie zmieniając jej embeddingów."""
+        scores = [(self._position_score(self.identities[i], detection), i) for i in available_ids]
+        best_score, best_id = max(scores, default=(-1.0, None))
+        if best_id is None or best_score < 0:
+            return None
+        identity = self.identities[best_id]
+        identity.update(bbox=detection["bbox"], active=True, missing=0,
+                        last_seen=datetime.now().isoformat())
+        detection["instance_id"] = best_id
+        detection["reid_similarity"] = best_score
+        return best_id
+
     def _persist_identity(self, identity_id: int, *, force: bool = False) -> Optional[str]:
         if self.store is None:
             return None
@@ -238,6 +258,11 @@ class PersistentReIDTracker:
         available_ids = set(self.identities)
         assigned_ids = set()
         assignments = []
+
+        # Osoby, których ramki się nakładają: bez nowych ID i bez aktualizacji
+        # embeddingów; najpierw przydzielamy ID osobom widocznym w całości
+        overlapping = [d for d in detections if d.get("overlapping")]
+        detections = [d for d in detections if not d.get("overlapping")]
 
         for detection in detections:
             best_id = None
@@ -304,6 +329,13 @@ class PersistentReIDTracker:
             if embedding_path:
                 detection["embedding_path"] = embedding_path
             assignments.append(detection)
+
+        for detection in overlapping:
+            kept_id = self._keep_by_position(detection, available_ids)
+            if kept_id is not None:
+                available_ids.remove(kept_id)
+                assigned_ids.add(kept_id)
+                assignments.append(detection)
 
         for identity_id, identity in self.identities.items():
             if identity_id not in assigned_ids:

@@ -231,7 +231,7 @@ class MainApplication:
             self.root.deiconify()
 
     def _process_test_image(self, img, path=None):
-        pipeline = FramePipeline(self.detector, self.extractor, matcher=self.matcher)
+        pipeline = FramePipeline.from_config(self.detector, self.extractor, matcher=self.matcher)
         detections = pipeline.process(img)
 
         annotated = self.visualizer.draw_detections(img, detections)
@@ -263,8 +263,8 @@ class MainApplication:
             logger.info("Kamera live - naciśnij 'Q' / 'Esc' aby zakończyć")
 
         # Test w GUI trzyma tożsamości tylko w pamięci (bez zapisu na dysk)
-        pipeline = FramePipeline(self.detector, self.extractor,
-                                 tracker=PersistentReIDTracker.from_config(), matcher=self.matcher)
+        pipeline = FramePipeline.from_config(self.detector, self.extractor,
+                                             tracker=PersistentReIDTracker.from_config(), matcher=self.matcher)
         frames = 0
         while True:
             ret, frame = read_func()

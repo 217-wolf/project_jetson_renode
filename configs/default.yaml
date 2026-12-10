@@ -36,6 +36,11 @@ reid:
   bbox_overlap_threshold: 0.15  # min. pokrycie ramek dla ciągłości między klatkami
   max_missing: 150              # po ilu klatkach bez obiektu wymagać wyższego progu
   max_gallery_size: 5           # ile różnych ujęć zapamiętać na tożsamość
+  # Nakładające się ramki: wycinek zawiera fragment innej osoby i psuje embedding.
+  # Takie osoby nie dostają nowego ID ani nie zmieniają zapamiętanego wyglądu –
+  # mogą jedynie zachować dotychczasowe ID na podstawie położenia ramki.
+  skip_overlapping: true
+  max_overlap: 0.0              # dopuszczalna część ramki przykryta przez inną (0.0 = żadna, 0.2 = 20%)
 
 clustering:
   distance_threshold: 0.1

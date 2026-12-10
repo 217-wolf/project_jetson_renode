@@ -34,6 +34,19 @@ def crop_bbox(frame: np.ndarray, bbox: BBox) -> Optional[np.ndarray]:
     return frame[y1:y2, x1:x2]
 
 
+def overlap_fraction(bbox: BBox, others: List[BBox]) -> float:
+    """Jaka część ramki ``bbox`` jest przykryta przez najbardziej nachodzącą inną ramkę (0..1)."""
+    x1, y1, x2, y2 = bbox
+    area = max(0, x2 - x1) * max(0, y2 - y1)
+    if area == 0:
+        return 0.0
+    best = 0.0
+    for ox1, oy1, ox2, oy2 in others:
+        inter = max(0, min(x2, ox2) - max(x1, ox1)) * max(0, min(y2, oy2) - max(y1, oy1))
+        best = max(best, inter / area)
+    return best
+
+
 class FramePipeline:
     """Przetwarza klatkę i zwraca listę detekcji z embeddingiem, dopasowaniem i ID.
 
@@ -42,23 +55,54 @@ class FramePipeline:
         extractor: obiekt z metodą ``extract(crop, class_name) -> ndarray | None``
         tracker: opcjonalny tracker ReID z metodą ``update(detections)``
         matcher: opcjonalny matcher znanych wzorców z metodą ``match(embedding, class_name)``
+        max_overlap: jeśli podane, osoby, których ramka jest przykryta przez inną
+            w większym stopniu (0..1), nie są rozpoznawane – wycinek zawiera wtedy
+            fragment innej osoby i psułby jej embedding. None = bez tej reguły.
     """
 
-    def __init__(self, detector, extractor, tracker=None, matcher=None):
+    def __init__(self, detector, extractor, tracker=None, matcher=None,
+                 max_overlap: Optional[float] = None):
         self.detector = detector
         self.extractor = extractor
         self.tracker = tracker
         self.matcher = matcher
+        self.max_overlap = max_overlap
+
+    @classmethod
+    def from_config(cls, detector, extractor, tracker=None, matcher=None, config: Optional[dict] = None):
+        """Pipeline z regułą nakładania ramek z sekcji ``reid`` configu."""
+        if config is None:
+            from jetson_reid.config import load_config
+            config = load_config()
+        settings = config.get("reid", {})
+        max_overlap = settings.get("max_overlap", 0.0) if settings.get("skip_overlapping") else None
+        return cls(detector, extractor, tracker=tracker, matcher=matcher, max_overlap=max_overlap)
 
     def process(self, frame: np.ndarray) -> List[Dict]:
         detections = []
         trackable = []
 
+        candidates = []
         for detection in self.detector.detect(frame):
             bbox = clamp_bbox(detection["bbox"], frame.shape)
-            if bbox is None:
+            if bbox is not None:
+                detection["bbox"] = bbox
+                candidates.append(detection)
+
+        for index, detection in enumerate(candidates):
+            bbox = detection["bbox"]
+            if self.max_overlap is not None:
+                others = [d["bbox"] for i, d in enumerate(candidates) if i != index]
+                detection["overlapping"] = overlap_fraction(bbox, others) > self.max_overlap
+
+            if detection.get("overlapping"):
+                # Bez embeddingu i dopasowania – tracker może tylko podtrzymać
+                # dotychczasowe ID na podstawie położenia ramki
+                if self.matcher is not None:
+                    detection["match"], detection["similarity"] = "UNKNOWN", 0.0
+                trackable.append(detection)
+                detections.append(detection)
                 continue
-            detection["bbox"] = bbox
 
             x1, y1, x2, y2 = bbox
             embedding = self.extractor.extract(frame[y1:y2, x1:x2], detection["class"])

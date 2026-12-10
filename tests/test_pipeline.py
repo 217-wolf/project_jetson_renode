@@ -98,3 +98,54 @@ def test_all_modes_share_one_reid_folder(config_file, monkeypatch):
 
     assert store.reid_root == config.reid_store_path(loaded)
     assert store.reid_root.name == "reid"
+
+
+def test_overlap_fraction():
+    from jetson_reid.pipeline import overlap_fraction
+
+    assert overlap_fraction((0, 0, 10, 10), [(20, 0, 30, 10)]) == 0.0
+    assert overlap_fraction((0, 0, 10, 10), [(5, 0, 15, 10)]) == 0.5
+    assert overlap_fraction((0, 0, 10, 10), []) == 0.0
+
+
+def test_overlapping_people_are_not_identified():
+    extractor = FakeExtractor()
+    tracker = PersistentReIDTracker()
+    boxes = [det((0, 0, 40, 80)), det((30, 0, 70, 80)), det((120, 0, 160, 80))]
+    pipeline = FramePipeline(FakeDetector(boxes), extractor, tracker=tracker,
+                             matcher=FakeMatcher(), max_overlap=0.0)
+
+    result = pipeline.process(FRAME)
+
+    # nakładające się: bez embeddingu, dopasowania i nowego ID
+    assert [d["overlapping"] for d in result] == [True, True, False]
+    assert len(extractor.crop_shapes) == 1
+    assert [d["match"] for d in result] == ["UNKNOWN", "UNKNOWN", "person_001"]
+    assert "instance_id" not in result[0] and "instance_id" not in result[1]
+    assert result[2]["instance_id"] == 1
+
+
+def test_overlapping_person_keeps_id_without_changing_appearance():
+    tracker = PersistentReIDTracker()
+    alone = FramePipeline(FakeDetector([det((0, 0, 40, 80))]), FakeExtractor(), tracker=tracker, max_overlap=0.0)
+    first_id = alone.process(FRAME)[0]["instance_id"]
+    gallery_before = [g.copy() for g in tracker.identities[first_id]["gallery"]]
+
+    crowded = FramePipeline(FakeDetector([det((2, 0, 42, 80)), det((30, 0, 70, 80))]), FakeExtractor(),
+                            tracker=tracker, max_overlap=0.0)
+    result = crowded.process(FRAME)
+
+    assert result[0]["instance_id"] == first_id  # podtrzymane po położeniu ramki
+    assert "instance_id" not in result[1]  # druga osoba nie dostaje nowego ID
+    assert len(tracker.identities) == 1
+    gallery_after = tracker.identities[first_id]["gallery"]
+    assert len(gallery_after) == len(gallery_before)
+    assert all(np.array_equal(a, b) for a, b in zip(gallery_before, gallery_after))
+
+
+def test_overlap_rule_is_configurable():
+    off = FramePipeline.from_config(None, None, config={"reid": {"skip_overlapping": False}})
+    on = FramePipeline.from_config(None, None, config={"reid": {"skip_overlapping": True, "max_overlap": 0.2}})
+
+    assert off.max_overlap is None
+    assert on.max_overlap == 0.2
