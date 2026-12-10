@@ -33,7 +33,6 @@ python -m jetson_reid
 | [docs/sprzet/jetsony.md](docs/sprzet/jetsony.md) | wersje Jetsonów, bootowanie |
 | [docs/architektura/](docs/architektura/) | opis modułów kodu, pipeline ReID, zgłoszone problemy |
 | [docs/postepy/](docs/postepy/) | notatki z postępów prac |
-| [docs/model/](docs/model/) | model projektu (Visual Paradigm) |
 | [docs/assets/](docs/assets/) | obrazy do notatek |
 
 Folder `docs/` można otworzyć w Obsidianie jako vault.
