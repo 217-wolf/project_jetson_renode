@@ -29,8 +29,7 @@ class FeatureExtractor:
     
     def _init_efficientnet(self):
         """Inicjalizacja EfficientNet."""
-        model_name = self.config['models']['feature_extractor']['model_name']
-        weights = getattr(tvmodels, f'EfficientNet_B0_Weights').IMAGENET1K_V1
+        weights = tvmodels.EfficientNet_B0_Weights.IMAGENET1K_V1
         base = tvmodels.efficientnet_b0(weights=weights)
         self.effnet = torch.nn.Sequential(*list(base.children())[:-1])
         self.effnet.to(self.device).eval()
@@ -46,7 +45,7 @@ class FeatureExtractor:
             transforms.Normalize(mean=[0.485, 0.456, 0.406], 
                                std=[0.229, 0.224, 0.225])])
             # Sztywna normalizacja dla EfficientNet - wartości działają na większość modeli sieci
-        logger.info(f"Zainicjalizowano {model_name}") #Log o inicjalizacji modelu sieci EN
+        logger.info("Zainicjalizowano efficientnet_b0") #Log o inicjalizacji modelu sieci EN
     
     def _init_osnet(self):
         """Inicjalizacja OSNet
@@ -90,7 +89,3 @@ class FeatureExtractor:
         
         features = self.effnet(tensor)
         return features.flatten().cpu().numpy()
-
-    #Ekstrakcja cech dla wielu fragmentów.
-    def batch_extract(self, crops: list, class_names: list) -> list: 
-        return [self.extract(crop, cls) for crop, cls in zip(crops, class_names)]

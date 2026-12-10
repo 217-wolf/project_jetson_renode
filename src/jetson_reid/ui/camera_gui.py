@@ -124,7 +124,7 @@ class CameraGUI:
 
 def run():
     root = tk.Tk()
-    app = CameraGUI(root)
+    CameraGUI(root)
     root.mainloop()
 
 

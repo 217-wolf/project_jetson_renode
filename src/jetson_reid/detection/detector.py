@@ -1,11 +1,10 @@
 """Moduł detekcji obiektów YOLO."""
-import cv2, torch
+import torch
 from ultralytics import YOLO
 import numpy as np
 
 import logging
-from pathlib import Path
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional
 from jetson_reid.config import load_config, resolve_path
 
 logger = logging.getLogger(__name__) #informacja o module - do debugu
@@ -72,9 +71,3 @@ class ObjectDetector:
         
         logger.debug(f"Wykryto {len(detections)} obiektów") #informacja logu o liczbie wykrytych elementów
         return detections
-    
-    def get_class_id(self, class_name: str) -> Optional[int]:
-        return self.name_to_id.get(class_name)
-    
-    def get_class_name(self, class_id: int) -> str:
-        return self.class_names.get(class_id, "unknown")

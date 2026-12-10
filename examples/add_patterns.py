@@ -39,7 +39,7 @@ def main():
     
     # Pokaż statystyki
     stats = database.get_statistics()
-    print(f"\nStatystyki bazy:")
+    print("\nStatystyki bazy:")
     print(f"Wzorców: {stats['total_patterns']}")
     print(f"Klas: {stats['total_classes']}")
 

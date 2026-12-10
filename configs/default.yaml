@@ -1,9 +1,8 @@
 #nie zweryfikowany kod w pełni
 # Konfiguracja systemu
 system:
-  device: "cuda"  # cuda, cpu
-  use_half_precision: true  # dla GPU
-  log_level: "INFO"
+  # Urządzenie wybierane automatycznie: GPU (CUDA), jeśli dostępne, inaczej CPU
+  use_half_precision: true  # tylko na GPU
 
 models:
   yolo:
@@ -13,10 +12,8 @@ models:
     image_size: 640
 
   feature_extractor:
-    type: "efficientnet"  # efficientnet, osnet
-    model_name: "efficientnet_b0"
+    # Osoby: OSNet (jeśli zainstalowany torchreid), pozostałe klasy: EfficientNet-B0
     use_osnet_for_persons: true
-    image_size: 224
 
 camera:
   device_id: 2 # kamera w laboratorium; na własnym komputerze nadpisz w configs/local.yaml
@@ -34,7 +31,3 @@ clustering:
   distance_threshold: 0.1
   metric: "cosine"
   linkage: "average"
-
-gui:
-  window_title: "System Rozpoznawania Obiektów"
-  window_size: [800, 600]

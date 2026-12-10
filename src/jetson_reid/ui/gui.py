@@ -130,7 +130,6 @@ class MainApplication:
             return
 
         # Detekcja tylko wybranej klasy
-        class_id = self.detector.name_to_id[cls]
         detections = self.detector.detect(img, classes=[cls])
         if not detections:
             messagebox.showerror("Błąd", f"Nie wykryto obiektu klasy '{cls}'")
