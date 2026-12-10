@@ -34,6 +34,7 @@ docs/.trash/
 artifacts/patterns_database/
 artifacts/recordings/
 artifacts/benchmark_reports/
+artifacts/outputs/
 artifacts/models/*
 !artifacts/models/.gitkeep
 

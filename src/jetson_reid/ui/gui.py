@@ -20,6 +20,8 @@ from jetson_reid.ui.visualizer import Visualizer
 from jetson_reid.capture.camera import CameraManager, close_window
 from jetson_reid.reid.analyzer import ImageAnalyzer
 from jetson_reid.reid.reid_tracker import PersistentReIDTracker
+from jetson_reid.pipeline import FramePipeline, crop_bbox
+from jetson_reid.config import output_dir
 
 #import zewnętrzny
 import cv2
@@ -136,9 +138,8 @@ class MainApplication:
 
         # Bierzemy pierwszy obiekt
         obj = detections[0]
-        x1,y1,x2,y2 = obj['bbox']
-        crop = img[y1:y2, x1:x2]
-        emb = self.extractor.extract(crop, cls)
+        crop = crop_bbox(img, obj['bbox'])
+        emb = self.extractor.extract(crop, cls) if crop is not None else None
 
         if emb is not None:
             self.database.add_pattern(name, cls, emb, obj['confidence'])
@@ -165,9 +166,8 @@ class MainApplication:
         detections = self.detector.detect(img)
         added = 0
         for i, det in enumerate(detections):
-            x1,y1,x2,y2 = det['bbox']
-            crop = img[y1:y2, x1:x2]
-            emb = self.extractor.extract(crop, det['class'])
+            crop = crop_bbox(img, det['bbox'])
+            emb = self.extractor.extract(crop, det['class']) if crop is not None else None
 
             if emb is not None:
                 name = f"{det['class']}_{i+1:03d}"
@@ -232,21 +232,11 @@ class MainApplication:
             self.root.deiconify()
 
     def _process_test_image(self, img, path=None):
-        detections = self.detector.detect(img)
-        for detection in detections:
-            x1,y1,x2,y2 = detection['bbox']
-            crop = img[y1:y2, x1:x2]
-            embedding = self.extractor.extract(crop, detection['class'])
-            if embedding is not None:
-                match, sim = self.matcher.match(embedding, detection['class'])
-                detection['match'] = match or 'UNKNOWN'
-                detection['similarity'] = sim
-            else:
-                detection['match'] = 'UNKNOWN'
-                detection['similarity'] = 0.0
+        pipeline = FramePipeline(self.detector, self.extractor, matcher=self.matcher)
+        detections = pipeline.process(img)
 
         annotated = self.visualizer.draw_detections(img, detections)
-        out = f"test_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
+        out = str(output_dir() / f"test_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg")
         cv2.imwrite(out, annotated)
         self._display_results(detections, out)
         cv2.imshow("Wynik testu", annotated)
@@ -273,30 +263,16 @@ class MainApplication:
             window_title = "Test z kamery"
             logger.info("Kamera live - naciśnij 'Q' / 'Esc' aby zakończyć")
 
-        reid_tracker = PersistentReIDTracker()
+        # Test w GUI trzyma tożsamości tylko w pamięci (bez zapisu na dysk)
+        pipeline = FramePipeline(self.detector, self.extractor,
+                                 tracker=PersistentReIDTracker(), matcher=self.matcher)
         frames = 0
         while True:
             ret, frame = read_func()
             if not ret:
                 break
             frames += 1
-            detections = self.detector.detect(frame)
-            trackable = []
-            for det in detections:
-                x1, y1, x2, y2 = det['bbox']
-                crop = frame[y1:y2, x1:x2]
-                emb = self.extractor.extract(crop, det['class'])
-                if emb is not None:
-                    det['embedding'] = emb
-                    trackable.append(det)
-                    match, sim = self.matcher.match(emb, det['class'])
-                    det['match'] = match or 'NIEZNANY'
-                    det['similarity'] = sim
-                else:
-                    det['match'] = 'NIEZNANY'
-                    det['similarity'] = 0.0
-
-            reid_tracker.update(trackable)
+            detections = pipeline.process(frame)
             annotated = self.visualizer.draw_detections(frame, detections)
 
             cv2.imshow(window_title, annotated)
@@ -399,7 +375,7 @@ class MainApplication:
             return
 
         annotated = self.visualizer.draw_instance_ids(img, detections)
-        out = f"analiza_{Path(path).stem}.jpg"
+        out = str(output_dir() / f"analiza_{Path(path).stem}.jpg")
         cv2.imwrite(out, annotated)
         cv2.imshow("Szybka analiza – ID instancji", annotated)
 

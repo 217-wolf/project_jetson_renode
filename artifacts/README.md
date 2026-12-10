@@ -5,8 +5,9 @@ Pliki binarne i dane, które nie są kodem. Zawartość tego folderu **nie jest 
 | Folder | Zawartość | Skąd się bierze |
 |---|---|---|
 | `models/` | wagi modeli (`*.pt`, `*.engine`, `*.onnx`) | wklejasz ręcznie, patrz niżej |
-| `patterns_database/` | zapisane embeddingi i wzorce | tworzy program |
+| `patterns_database/` | `known/` – ręcznie dodane wzorce, `reid/` – tożsamości ReID zbierane automatycznie | tworzy program |
 | `recordings/` | nagrania z adnotacjami z trybu `camera` | tworzy program |
+| `outputs/` | obrazy wynikowe z analizy i testów (`analiza_*.jpg`, `test_*.jpg`) | tworzy program |
 | `benchmark_reports/` | wyniki i wykresy benchmarku detekcji | tworzy `research/detection_benchmark` |
 
 ## Modele

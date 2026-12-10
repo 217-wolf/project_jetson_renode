@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple
 import shutil
 
 import numpy as np
-from jetson_reid.config import resolve_path
+from jetson_reid.config import reid_store_path, resolve_path
 
 logger = logging.getLogger(__name__)
 
@@ -30,8 +30,9 @@ class EmbeddingStore:
     ``known`` obsługiwanego przez :class:`PatternsDatabase`.
     """
 
-    def __init__(self, database_path: Path | str = "artifacts/patterns_database"):
-        self.database_path = resolve_path(database_path)
+    def __init__(self, database_path: Optional[Path | str] = None):
+        # Domyślnie <database_path z configu>/reid – wspólne dla wszystkich trybów
+        self.database_path = resolve_path(database_path) if database_path else reid_store_path()
         self.reid_root = self.database_path
         self.reid_root.mkdir(parents=True, exist_ok=True)
 

@@ -4,7 +4,6 @@
 import logging
 import threading
 import time
-from pathlib import Path
 
 import cv2
 
@@ -13,7 +12,8 @@ from jetson_reid.detection.detector import ObjectDetector
 from jetson_reid.reid.extractor import FeatureExtractor
 from jetson_reid.reid.reid_tracker import EmbeddingStore, PersistentReIDTracker
 from jetson_reid.ui.visualizer import Visualizer
-from jetson_reid.config import load_config, resolve_path
+from jetson_reid.config import load_config, reid_store_path
+from jetson_reid.pipeline import FramePipeline
 
 logger = logging.getLogger("collect_embeddings")
 
@@ -28,8 +28,9 @@ class EmbeddingCollector:
         self.detector = ObjectDetector(config_path)
         self.extractor = FeatureExtractor(config_path)
         self.visualizer = Visualizer()
-        self.embedding_store = EmbeddingStore(resolve_path(config["patterns"]["database_path"]))
+        self.embedding_store = EmbeddingStore(reid_store_path(config))
         self.tracker = PersistentReIDTracker(store=self.embedding_store)
+        self.pipeline = FramePipeline(self.detector, self.extractor, tracker=self.tracker)
         self._stop_event = threading.Event()
         self._thread = None
 
@@ -46,23 +47,8 @@ class EmbeddingCollector:
                     time.sleep(0.01)
                     continue
 
-                trackable = []
-                for detection in self.detector.detect(frame):
-                    x1, y1, x2, y2 = detection["bbox"]
-                    height, width = frame.shape[:2]
-                    x1, y1 = max(0, x1), max(0, y1)
-                    x2, y2 = min(width, x2), min(height, y2)
-                    if x2 <= x1 or y2 <= y1:
-                        continue
-
-                    embedding = self.extractor.extract(frame[y1:y2, x1:x2], detection["class"])
-                    if embedding is None:
-                        continue
-                    detection["bbox"] = (x1, y1, x2, y2)
-                    detection["embedding"] = embedding
-                    trackable.append(detection)
-
-                tracked = self.tracker.update(trackable)
+                detections = self.pipeline.process(frame)
+                tracked = [d for d in detections if "instance_id" in d]
                 annotated = self.visualizer.draw_instance_ids(frame, tracked)
                 cv2.imshow("Collect Embeddings", annotated)
 

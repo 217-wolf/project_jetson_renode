@@ -11,6 +11,7 @@ System pobiera obraz z kamery lub pliku, wykrywa obiekty za pomocą YOLO, wycina
 - `__main__.py` - uruchomienie pakietu przez `python -m jetson_reid`.
 - `cli.py` (dawniej `main.py`) - wybór trybu pracy programu (`--mode`).
 - `config.py` - wczytywanie `configs/default.yaml`; ścieżki względne liczone od katalogu głównego repozytorium.
+- `pipeline.py` - wspólne przetwarzanie klatki (detekcja, przycięcie ramek, embeddingi, dopasowanie, tracker ReID) używane przez wszystkie tryby na żywo.
 - `capture/camera.py` - otwiera kamerę, odczytuje klatki i zarządza jej zamykaniem.
 - `detection/detector.py` - wykonuje detekcję obiektów modelem YOLO.
 - `reid/analyzer.py` - analizuje obraz, tworzy embeddingi i nadaje ID obiektom znajdującym się na jednym obrazie.

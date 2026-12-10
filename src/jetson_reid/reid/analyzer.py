@@ -8,6 +8,7 @@ import logging
 from collections import defaultdict
 from typing import List, Dict
 from jetson_reid.config import load_config
+from jetson_reid.pipeline import clamp_bbox
 
 logger = logging.getLogger(__name__) #do debugu
 
@@ -42,9 +43,12 @@ class ImageAnalyzer:
         
         # Wyekstrahuj cechy - postac osadzenia
         for detection in detections:
-            x1, y1, x2, y2 = detection['bbox']
-            crop = image[y1:y2, x1:x2]
-            detection['embedding'] = self.extractor.extract(crop, detection['class'])
+            bbox = clamp_bbox(detection['bbox'], image.shape)
+            if bbox is None:
+                continue
+            detection['bbox'] = bbox
+            x1, y1, x2, y2 = bbox
+            detection['embedding'] = self.extractor.extract(image[y1:y2, x1:x2], detection['class'])
         
         # Usuń detekcje bez embeddingów
         detections = [d for d in detections if d.get('embedding') is not None]

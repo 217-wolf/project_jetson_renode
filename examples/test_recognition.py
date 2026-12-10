@@ -5,6 +5,7 @@ import sys
 from jetson_reid.detection.detector import ObjectDetector
 from jetson_reid.reid.extractor import FeatureExtractor
 from jetson_reid.reid.database import PatternsDatabase
+from jetson_reid.pipeline import crop_bbox
 from jetson_reid.reid.matcher import ObjectMatcher
 from jetson_reid.ui.visualizer import Visualizer
 import cv2
@@ -24,8 +25,9 @@ def main():
     detections = detector.detect(image)
     
     for det in detections:
-        x1, y1, x2, y2 = det['bbox']
-        crop = image[y1:y2, x1:x2]
+        crop = crop_bbox(image, det['bbox'])
+        if crop is None:
+            continue
         
         # Ekstrahuj i dopasuj
         embedding = extractor.extract(crop, det['class'])
