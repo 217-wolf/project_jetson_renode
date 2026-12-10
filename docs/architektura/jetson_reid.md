@@ -17,7 +17,8 @@ System pobiera obraz z kamery lub pliku, wykrywa obiekty za pomocą YOLO, wycina
 - `reid/analyzer.py` - analizuje obraz, tworzy embeddingi i nadaje ID obiektom znajdującym się na jednym obrazie.
 - `reid/collect_embeddings.py` - uruchamia ciągłą detekcję z kamery, śledzi obiekty, nadaje ID i zapisuje embeddingi.
 - `reid/database.py` - ładuje, zapisuje, dodaje i usuwa wzorce embeddingów.
-- `reid/extractor.py` - tworzy embeddingi z wyciętych fragmentów obrazu; dla osób może używać OSNet.
+- `reid/extractor.py` - tworzy embeddingi z wyciętych fragmentów obrazu; dla osób OSNet z wagami ReID, dla reszty EfficientNet.
+- `reid/osnet.py` - architektura OSNet (z Torchreid, licencja MIT) i bezpieczne ładowanie wag ReID.
 - `reid/matcher.py` - porównuje embedding obiektu z embeddingami wzorców i wybiera najlepsze dopasowanie.
 - `reid/reid_tracker.py` - śledzi tożsamości między klatkami i zapisuje ich stan.
 - `ui/gui.py` - główny interfejs aplikacji do dodawania wzorców, testów, listy wzorców i szybkiej analizy.

@@ -29,7 +29,7 @@ class EmbeddingCollector:
         self.extractor = FeatureExtractor(config_path)
         self.visualizer = Visualizer()
         self.embedding_store = EmbeddingStore(reid_store_path(config))
-        self.tracker = PersistentReIDTracker(store=self.embedding_store)
+        self.tracker = PersistentReIDTracker.from_config(store=self.embedding_store, config=config)
         self.pipeline = FramePipeline(self.detector, self.extractor, tracker=self.tracker)
         self._stop_event = threading.Event()
         self._thread = None

@@ -18,3 +18,20 @@ Folder `models/` istnieje w repozytorium tylko jako pusty katalog (`.gitkeep`). 
 - `research/detection_benchmark/configs/benchmark.yaml` → pole `model` w każdym eksperymencie
 
 Pretrenowane wagi YOLO (np. `yolov8n.pt`, `yolo26n.pt`) można pobrać z [Ultralytics](https://docs.ultralytics.com/models/). Eksport TensorRT (`.engine`) trzeba wygenerować osobno na każdym Jetsonie.
+
+## OSNet – model ReID dla osób
+
+Bez wag OSNet program działa, ale osoby są opisywane przez EfficientNet z ImageNet, który nie odróżnia konkretnych ludzi – w logu pojawi się wtedy ostrzeżenie `Brak wag OSNet`.
+
+1. Otwórz [model zoo Torchreid](https://kaiyangzhou.github.io/deep-person-reid/MODEL_ZOO) i pobierz wagi `osnet_x0_25` wytrenowane na **MSMT17** (link do Google Drive w tabeli). Wersja z tabeli „cross-domain” (`combineall`) zwykle lepiej radzi sobie na nowych kamerach.
+2. Zapisz plik jako `artifacts/models/osnet_x0_25_msmt17.pth` – albo zostaw oryginalną nazwę i wpisz ją w `configs/local.yaml`:
+   ```yaml
+   models:
+     feature_extractor:
+       osnet_weights: "artifacts/models/<nazwa_pliku>.pth"
+   ```
+3. Przy innym wariancie (np. `osnet_x1_0`) ustaw też `osnet_model`. Wariant musi pasować do pliku wag – inaczej w logu pojawi się błąd wczytywania.
+
+Pakiet `torchreid` **nie jest potrzebny** – architektura OSNet jest wbudowana w projekt (`src/jetson_reid/reid/osnet.py`). Po uruchomieniu log `Ekstraktor dla osób: osnet` potwierdza, że model działa.
+
+Progi trackera ReID są w sekcji `reid` w `configs/default.yaml`. Przy każdej nowej tożsamości log pokazuje podobieństwo do najbliższej znanej osoby – na tej podstawie można je dostroić (najlepiej w `configs/local.yaml`).

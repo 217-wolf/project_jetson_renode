@@ -78,7 +78,7 @@ def camera_test_mode(source: Optional[Union[str, int]] = None, reset_tracker: bo
     # Wspólny folder tożsamości ReID dla wszystkich trybów: <database_path>/reid
     store = EmbeddingStore()
 
-    reid_tracker = PersistentReIDTracker(store=store)
+    reid_tracker = PersistentReIDTracker.from_config(store=store)
     if reset_tracker:
         reid_tracker.reset()
         store.clear()  # kasuje tylko identity_*, wzorce "known" zostają nietknięte

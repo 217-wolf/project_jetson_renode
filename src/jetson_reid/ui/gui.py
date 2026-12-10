@@ -264,7 +264,7 @@ class MainApplication:
 
         # Test w GUI trzyma tożsamości tylko w pamięci (bez zapisu na dysk)
         pipeline = FramePipeline(self.detector, self.extractor,
-                                 tracker=PersistentReIDTracker(), matcher=self.matcher)
+                                 tracker=PersistentReIDTracker.from_config(), matcher=self.matcher)
         frames = 0
         while True:
             ret, frame = read_func()

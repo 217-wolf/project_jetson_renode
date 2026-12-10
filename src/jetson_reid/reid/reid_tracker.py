@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple
 import shutil
 
 import numpy as np
-from jetson_reid.config import reid_store_path, resolve_path
+from jetson_reid.config import load_config, reid_store_path, resolve_path
 
 logger = logging.getLogger(__name__)
 
@@ -132,6 +132,13 @@ class PersistentReIDTracker:
         self.identities: Dict[int, Dict] = {}
         self.next_id = 1
 
+    @classmethod
+    def from_config(cls, store: Optional[EmbeddingStore] = None, config: Optional[dict] = None):
+        """Utwórz tracker z progami z sekcji ``reid`` configu."""
+        settings = (config or load_config()).get("reid", {})
+        keys = ("similarity_threshold", "bbox_overlap_threshold", "max_missing", "max_gallery_size")
+        return cls(store=store, **{key: settings[key] for key in keys if key in settings})
+
     def reset(self) -> None:
         """Wyczyść pamięć bieżącej sesji; zapisane dane ReID pozostają na dysku."""
         self.identities.clear()
@@ -209,6 +216,22 @@ class PersistentReIDTracker:
         for identity_id in self.identities:
             self._persist_identity(identity_id, force=True)
 
+    def _log_new_identity(self, identity_id: int, detection: Dict) -> None:
+        """Zaloguj nową tożsamość i najbliższą znaną – pomaga dobrać progi."""
+        candidates = [
+            (self._similarity_to_identity(detection["embedding"], identity), other_id)
+            for other_id, identity in self.identities.items()
+            if other_id != identity_id and identity["class"] == detection["class"]
+        ]
+        if candidates:
+            similarity, closest_id = max(candidates)
+            logger.info(
+                "Nowa tożsamość ReID: #%s (%s); najbliższa znana #%s, podobieństwo %.3f (próg %.2f)",
+                identity_id, detection["class"], closest_id, similarity, self.similarity_threshold,
+            )
+        else:
+            logger.info("Nowa tożsamość ReID: #%s (%s)", identity_id, detection["class"])
+
     def update(self, detections: List[Dict]) -> List[Dict]:
         """Przypisz stabilne ID detekcjom i okresowo zapisz ich stan."""
         self.frame_counter += 1
@@ -242,7 +265,7 @@ class PersistentReIDTracker:
                     "last_seen": datetime.now().isoformat(),
                 }
                 gallery_changed = True
-                logger.info("Nowa tożsamość ReID: #%s (%s)", best_id, detection["class"])
+                self._log_new_identity(best_id, detection)
             else:
                 available_ids.remove(best_id)
                 identity = self.identities[best_id]

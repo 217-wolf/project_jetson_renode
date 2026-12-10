@@ -12,8 +12,10 @@ models:
     image_size: 640
 
   feature_extractor:
-    # Osoby: OSNet (jeśli zainstalowany torchreid), pozostałe klasy: EfficientNet-B0
+    # Osoby: OSNet z wagami ReID (jeśli plik wag istnieje), pozostałe klasy: EfficientNet-B0
     use_osnet_for_persons: true
+    osnet_model: "osnet_x0_25"  # osnet_x0_25, osnet_x0_5, osnet_x0_75, osnet_x1_0, osnet_ibn_x1_0
+    osnet_weights: "artifacts/models/osnet_x0_25_msmt17.pth"  # skąd wziąć: artifacts/README.md
 
 camera:
   device_id: 2 # kamera w laboratorium; na własnym komputerze nadpisz w configs/local.yaml
@@ -26,6 +28,13 @@ patterns:
   matching_threshold:
     person: 0.90
     default: 0.85
+
+# Tracker ReID – progi podobieństwa (cosinus, 1.0 = identyczne)
+reid:
+  similarity_threshold: 0.58    # min. podobieństwo, by uznać osobę za znaną po zniknięciu
+  bbox_overlap_threshold: 0.15  # min. pokrycie ramek dla ciągłości między klatkami
+  max_missing: 150              # po ilu klatkach bez obiektu wymagać wyższego progu
+  max_gallery_size: 5           # ile różnych ujęć zapamiętać na tożsamość
 
 clustering:
   distance_threshold: 0.1
